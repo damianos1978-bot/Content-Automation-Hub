@@ -11,6 +11,10 @@ import CalendarPage from "@/pages/calendar";
 import TemplatesPage from "@/pages/templates";
 import IntegrationsPage from "@/pages/integrations";
 import StatusBoardPage from "@/pages/status-board";
+import ContactsPage from "@/pages/contacts";
+import PlanningLeadsPage from "@/pages/planning-leads";
+import CampaignsPage from "@/pages/campaigns";
+import LettersPage from "@/pages/letters";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -34,6 +38,10 @@ function Router() {
         <Route path="/templates" component={TemplatesPage} />
         <Route path="/integrations" component={IntegrationsPage} />
         <Route path="/status-board" component={StatusBoardPage} />
+        <Route path="/contacts" component={ContactsPage} />
+        <Route path="/planning-leads" component={PlanningLeadsPage} />
+        <Route path="/campaigns" component={CampaignsPage} />
+        <Route path="/letters" component={LettersPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

@@ -3,6 +3,10 @@ import healthRouter from "./health";
 import projectsRouter from "./projects";
 import dashboardRouter from "./dashboard";
 import templatesRouter from "./templates";
+import contactsRouter from "./contacts";
+import planningLeadsRouter from "./planning-leads";
+import campaignsRouter from "./campaigns";
+import lettersRouter from "./letters";
 
 const router: IRouter = Router();
 
@@ -10,5 +14,9 @@ router.use(healthRouter);
 router.use(projectsRouter);
 router.use(dashboardRouter);
 router.use(templatesRouter);
+router.use(contactsRouter);
+router.use(planningLeadsRouter);
+router.use(campaignsRouter);
+router.use(lettersRouter);
 
 export default router;
