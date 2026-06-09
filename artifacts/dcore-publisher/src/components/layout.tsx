@@ -9,15 +9,15 @@ import {
   Blocks,
   KanbanSquare,
   Menu,
-  Building2,
   Users,
   MapPin,
-  Mail,
   FileText,
   Megaphone,
+  Palette,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { DcoreLogo } from "@/components/dcore-logo";
 
 const NAV_GROUPS = [
   {
@@ -41,6 +41,12 @@ const NAV_GROUPS = [
       { href: "/letters", label: "Letter Generator", icon: FileText },
     ],
   },
+  {
+    label: "Settings",
+    items: [
+      { href: "/brand-assets", label: "Brand Assets", icon: Palette },
+    ],
+  },
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap(g => g.items);
@@ -50,26 +56,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const NavContent = () => (
     <div className="flex flex-col h-full bg-[#0a1628] text-white">
-      <div className="p-6 flex items-center gap-3 border-b border-[#0f1f3d]">
-        <div className="bg-[#f97316] p-2 rounded-lg">
-          <Building2 className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="font-bold text-lg leading-tight tracking-tight">D-CORE</h1>
-          <p className="text-xs text-[#f97316] font-medium uppercase tracking-wider">Auto Publisher</p>
-        </div>
+      {/* Logo header */}
+      <div className="px-5 pt-5 pb-4 border-b border-[#0f1f3d]">
+        <Link href="/">
+          <DcoreLogo variant="compact" className="w-full cursor-pointer" />
+        </Link>
+        <p className="text-center text-[9px] text-[#c9a84c] font-semibold uppercase tracking-[0.25em] mt-2 opacity-70">
+          Auto Publisher
+        </p>
       </div>
+
+      {/* Nav groups */}
       <div className="flex-1 py-4 px-3 space-y-4 overflow-y-auto">
         {NAV_GROUPS.map(group => (
           <div key={group.label}>
-            <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest px-3 mb-1">{group.label}</p>
+            <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest px-3 mb-1">
+              {group.label}
+            </p>
             <div className="space-y-0.5">
               {group.items.map((item) => {
-                const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+                const isActive =
+                  location === item.href ||
+                  (item.href !== "/" && location.startsWith(item.href));
                 return (
                   <Link key={item.href} href={item.href}>
-                    <div className={`flex items-center gap-3 px-3 py-2.5 rounded-md cursor-pointer transition-all duration-200 ${isActive ? "bg-[#f97316] text-white font-medium shadow-md shadow-[#f97316]/20" : "text-slate-400 hover:text-white hover:bg-[#0f1f3d]"}`}>
-                      <item.icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
+                    <div
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-md cursor-pointer transition-all duration-200 ${
+                        isActive
+                          ? "bg-[#c9a84c]/15 text-[#c9a84c] font-medium border border-[#c9a84c]/25"
+                          : "text-slate-400 hover:text-white hover:bg-[#0f1f3d]"
+                      }`}
+                    >
+                      <item.icon
+                        className={`w-4 h-4 shrink-0 ${isActive ? "text-[#c9a84c]" : "text-slate-500"}`}
+                      />
                       <span className="text-sm">{item.label}</span>
                     </div>
                   </Link>
@@ -79,16 +99,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         ))}
       </div>
-      <div className="p-4 border-t border-[#0f1f3d] text-xs text-slate-500">
-        <p>D-Core Construction Ltd</p>
-        <p>07538 001562</p>
+
+      {/* Footer */}
+      <div className="px-4 pb-4 pt-3 border-t border-[#0f1f3d]">
+        <p className="text-[10px] text-slate-600 leading-relaxed">
+          D-Core Construction Ltd<br />
+          <span className="text-slate-700">07538 001562</span>
+        </p>
       </div>
     </div>
   );
 
-  const currentLabel = ALL_ITEMS.find(i => i.href === location)?.label
-    ?? ALL_ITEMS.find(i => i.href !== "/" && location.startsWith(i.href))?.label
-    ?? "Dashboard";
+  const currentLabel =
+    ALL_ITEMS.find(i => i.href === location)?.label ??
+    ALL_ITEMS.find(i => i.href !== "/" && location.startsWith(i.href))?.label ??
+    "Dashboard";
 
   return (
     <div className="flex h-screen w-full bg-[#0a1628] overflow-hidden">
@@ -100,10 +125,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col md:pl-60 h-full relative">
         <header className="h-16 flex items-center justify-between px-4 sm:px-6 bg-[#0a1628] border-b border-[#0f1f3d] sticky top-0 z-10">
-          <div className="flex items-center">
+          <div className="flex items-center gap-3">
+            {/* Mobile menu */}
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden mr-2 text-slate-300 hover:text-white hover:bg-[#0f1f3d]">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden text-slate-300 hover:text-white hover:bg-[#0f1f3d]"
+                >
                   <Menu className="w-5 h-5" />
                 </Button>
               </SheetTrigger>
@@ -111,13 +141,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <NavContent />
               </SheetContent>
             </Sheet>
-            <h2 className="text-lg font-semibold text-white capitalize tracking-wide">
+            <h2 className="text-lg font-semibold text-white tracking-wide">
               {currentLabel}
             </h2>
           </div>
           <div>
             <Link href="/upload">
-              <Button className="bg-[#f97316] hover:bg-[#ea6c00] text-white">
+              <Button className="bg-[#f97316] hover:bg-[#ea6c00] text-white shadow-md shadow-[#f97316]/20">
                 <Upload className="w-4 h-4 mr-2" />
                 New Project
               </Button>
@@ -126,9 +156,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#0a1628]">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
+          <div className="max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
     </div>
