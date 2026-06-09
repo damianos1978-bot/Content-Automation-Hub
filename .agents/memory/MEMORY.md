@@ -1,0 +1,1 @@
+- [react-icons/si v5 LinkedIn](react-icons-si-v5.md) — SiLinkedin does not exist in v5; use Linkedin from lucide-react instead

@@ -2,27 +2,41 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Layout } from "@/components/layout";
+import Dashboard from "@/pages/dashboard";
+import UploadPage from "@/pages/upload";
+import ProjectsPage from "@/pages/projects";
+import ProjectDetailPage from "@/pages/project-detail";
+import CalendarPage from "@/pages/calendar";
+import TemplatesPage from "@/pages/templates";
+import IntegrationsPage from "@/pages/integrations";
+import StatusBoardPage from "@/pages/status-board";
 import NotFound from "@/pages/not-found";
 
-const queryClient = new QueryClient();
-
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Replit Agent is building...</h1>
-        <p className="mt-2 text-sm text-gray-600">Your app will appear here once it's ready.</p>
-      </div>
-    </div>
-  );
-}
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/upload" component={UploadPage} />
+        <Route path="/projects" component={ProjectsPage} />
+        <Route path="/projects/:id" component={ProjectDetailPage} />
+        <Route path="/calendar" component={CalendarPage} />
+        <Route path="/templates" component={TemplatesPage} />
+        <Route path="/integrations" component={IntegrationsPage} />
+        <Route path="/status-board" component={StatusBoardPage} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
 
