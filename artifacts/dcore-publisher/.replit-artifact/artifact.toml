@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "D-CORE Auto Publisher"
+version = "1.0.0"
+id = "artifacts/dcore-publisher"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22830
+
+[services.development]
+run = "pnpm --filter @workspace/dcore-publisher run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dcore-publisher", "run", "build" ]
+publicDir = "artifacts/dcore-publisher/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22830"
+BASE_PATH = "/"

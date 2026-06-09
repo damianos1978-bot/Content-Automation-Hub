@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: D-CORE Auto Publisher API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: projects
+    description: Project management
+  - name: content
+    description: Content pack generation and management
+  - name: calendar
+    description: Content calendar
+  - name: dashboard
+    description: Dashboard stats
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,296 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: projectType
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /projects/{id}/generate:
+    post:
+      operationId: generateContentPack
+      tags: [content]
+      summary: Generate full content pack for a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generated content pack
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPack"
+
+  /projects/{id}/content:
+    get:
+      operationId: getContentPack
+      tags: [content]
+      summary: Get content pack for a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content pack
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPack"
+    patch:
+      operationId: updateContentPack
+      tags: [content]
+      summary: Update content pack items
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentPackUpdate"
+      responses:
+        "200":
+          description: Updated content pack
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPack"
+
+  /projects/{id}/approve:
+    post:
+      operationId: approveProject
+      tags: [content]
+      summary: Approve all content for a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}/schedule:
+    post:
+      operationId: scheduleProject
+      tags: [content]
+      summary: Schedule content for publishing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleInput"
+      responses:
+        "200":
+          description: Scheduled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}/mark-posted:
+    post:
+      operationId: markPosted
+      tags: [content]
+      summary: Mark project as posted
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as posted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}/export:
+    get:
+      operationId: exportContentPack
+      tags: [content]
+      summary: Export content pack as JSON
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exported content pack data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPackExport"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /calendar:
+    get:
+      operationId: getCalendar
+      tags: [calendar]
+      summary: Get content calendar entries
+      parameters:
+        - in: query
+          name: weekStart
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Calendar entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEntry"
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [content]
+      summary: List content templates by project type
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +331,227 @@ components:
       required:
         - status
 
+    Project:
+      type: object
+      required: [id, title, projectType, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        projectType:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, needs_review, approved, scheduled, posted, failed, pending_connection]
+        mediaFiles:
+          type: array
+          items:
+            type: string
+        scheduledAt:
+          type: ["string", "null"]
+        postedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ProjectInput:
+      type: object
+      required: [title, projectType]
+      properties:
+        title:
+          type: string
+        projectType:
+          type: string
+        description:
+          type: string
+        mediaFiles:
+          type: array
+          items:
+            type: string
+
+    ProjectUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        projectType:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        mediaFiles:
+          type: array
+          items:
+            type: string
+        scheduledAt:
+          type: ["string", "null"]
+
+    ContentPack:
+      type: object
+      required: [id, projectId, googleBusiness, facebook, instagram, linkedin, pinterest, youtubeShortsTitle, youtubeShortsDescription, blogDraft, seoTitle, seoMetaDescription, imageAltText, hashtags, localKeywords]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        googleBusiness:
+          type: string
+        facebook:
+          type: string
+        instagram:
+          type: string
+        linkedin:
+          type: string
+        pinterestTitle:
+          type: string
+        pinterestDescription:
+          type: string
+        youtubeShortsTitle:
+          type: string
+        youtubeShortsDescription:
+          type: string
+        blogDraft:
+          type: string
+        seoTitle:
+          type: string
+        seoMetaDescription:
+          type: string
+        imageAltText:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        localKeywords:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ContentPackUpdate:
+      type: object
+      properties:
+        googleBusiness:
+          type: string
+        facebook:
+          type: string
+        instagram:
+          type: string
+        linkedin:
+          type: string
+        pinterestTitle:
+          type: string
+        pinterestDescription:
+          type: string
+        youtubeShortsTitle:
+          type: string
+        youtubeShortsDescription:
+          type: string
+        blogDraft:
+          type: string
+        seoTitle:
+          type: string
+        seoMetaDescription:
+          type: string
+        imageAltText:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        localKeywords:
+          type: array
+          items:
+            type: string
+
+    ContentPackExport:
+      type: object
+      required: [project, contentPack, exportedAt]
+      properties:
+        project:
+          $ref: "#/components/schemas/Project"
+        contentPack:
+          $ref: "#/components/schemas/ContentPack"
+        exportedAt:
+          type: string
+
+    ScheduleInput:
+      type: object
+      required: [scheduledAt]
+      properties:
+        scheduledAt:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalProjects, byStatus, recentActivity, thisWeekPosted, pendingReview]
+      properties:
+        totalProjects:
+          type: integer
+        byStatus:
+          type: object
+          additionalProperties:
+            type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        thisWeekPosted:
+          type: integer
+        pendingReview:
+          type: integer
+
+    CalendarEntry:
+      type: object
+      required: [id, projectId, projectTitle, projectType, status, date]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        projectTitle:
+          type: string
+        projectType:
+          type: string
+        status:
+          type: string
+        date:
+          type: ["string", "null"]
+        platforms:
+          type: array
+          items:
+            type: string
+
+    Template:
+      type: object
+      required: [id, projectType, name, description]
+      properties:
+        id:
+          type: integer
+        projectType:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        googleBusiness:
+          type: string
+        facebook:
+          type: string
+        instagram:
+          type: string
+        linkedin:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
