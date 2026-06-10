@@ -45,6 +45,8 @@ router.get("/contacts", async (req, res): Promise<void> => {
   if (area) contacts = contacts.filter(c => c.area === area);
   if (campaignStatus) contacts = contacts.filter(c => c.campaignStatus === campaignStatus);
   if (relationshipStatus) contacts = contacts.filter(c => c.relationshipStatus === relationshipStatus);
+  const { source } = req.query as Record<string, string>;
+  if (source) contacts = contacts.filter(c => c.source === source);
 
   res.json(contacts);
 });
@@ -124,6 +126,48 @@ router.get("/contacts/export", async (req, res): Promise<void> => {
   res.setHeader("Content-Type", "text/csv");
   res.setHeader("Content-Disposition", "attachment; filename=contacts.csv");
   res.send(csv);
+});
+
+router.options("/leads/intake", (_req, res): void => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.status(204).end();
+});
+
+router.post("/leads/intake", async (req, res): Promise<void> => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  const body = req.body as {
+    name?: string; email?: string; phone?: string;
+    message?: string; postcode?: string; source?: string;
+  };
+
+  if (!body.name && !body.email) {
+    res.status(400).json({ ok: false, error: "name or email is required" });
+    return;
+  }
+
+  const [contact] = await db.insert(contactsTable).values({
+    contactName: body.name ?? body.email ?? "Website Lead",
+    email: body.email ?? null,
+    phone: body.phone ?? null,
+    source: body.source ?? "website_form",
+    role: "Homeowner",
+    area: body.postcode ?? null,
+    notes: body.message ?? null,
+    campaignStatus: "new",
+    relationshipStatus: "prospect",
+    consentStatus: "form_submit",
+    consentNotes: `Submitted via ${body.source ?? "website_form"} on ${new Date().toISOString()}`,
+    brochureSent: false,
+    tags: [],
+  }).returning();
+
+  logger.info({ contactId: contact.id, source: body.source }, "Lead intake received");
+  res.status(201).json({ ok: true, id: contact.id });
 });
 
 router.get("/contacts/:id", async (req, res): Promise<void> => {

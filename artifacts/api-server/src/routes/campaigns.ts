@@ -3,10 +3,12 @@ import { eq, desc } from "drizzle-orm";
 import { db, campaignsTable, contactsTable } from "@workspace/db";
 import type { EmailDraft } from "@workspace/db";
 import { z } from "zod";
+import nodemailer from "nodemailer";
 import {
   generateArchitectOutreachEmail,
   generateHomeownerOutreachEmail,
 } from "../lib/campaignEmailGenerator";
+import { getSmtpConfig, createSmtpTransporter } from "./email";
 
 const router: IRouter = Router();
 
@@ -167,6 +169,68 @@ router.patch("/campaigns/:id/drafts/:draftId", async (req, res): Promise<void> =
     .where(eq(campaignsTable.id, id))
     .returning();
   res.json(updated);
+});
+
+router.post("/campaigns/:id/send", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  const cfg = getSmtpConfig();
+  if (!cfg) {
+    res.status(400).json({
+      ok: false,
+      error: "SMTP not configured. Add SMTP_HOST, SMTP_USER, SMTP_PASS to Replit Secrets.",
+    });
+    return;
+  }
+
+  const [campaign] = await db.select().from(campaignsTable).where(eq(campaignsTable.id, id));
+  if (!campaign) { res.status(404).json({ error: "Campaign not found" }); return; }
+  if (campaign.status !== "approved") {
+    res.status(400).json({ error: "Campaign must be approved before sending." }); return;
+  }
+
+  const drafts = (campaign.emailDrafts ?? []) as EmailDraft[];
+  const toSend = drafts.filter(d => d.status === "draft" || d.status === "approved");
+  if (toSend.length === 0) {
+    res.status(400).json({ error: "No unsent drafts. All drafts are already sent or marked." }); return;
+  }
+
+  const transporter = createSmtpTransporter(cfg);
+  let sent = 0;
+  const errors: string[] = [];
+  const updatedDrafts = drafts.map(d => ({ ...d }));
+
+  for (const draft of toSend) {
+    try {
+      await transporter.sendMail({
+        from: `"D-Core Construction Ltd" <${cfg.from}>`,
+        to: draft.recipientEmail,
+        subject: draft.subjectLine,
+        text: draft.body + "\n\n---\nTo unsubscribe reply UNSUBSCRIBE.\nD-Core Construction Ltd · dcoreconstruction.co.uk · 07538 001562",
+        html: `<div style="font-family:Arial,sans-serif;max-width:580px;line-height:1.6">
+          <pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${draft.body}</pre>
+          <hr style="border:none;border-top:1px solid #eee;margin:24px 0"/>
+          <p style="color:#999;font-size:12px">D-Core Construction Ltd · dcoreconstruction.co.uk · 07538 001562<br/>
+          To unsubscribe reply UNSUBSCRIBE to this email.</p>
+        </div>`,
+      });
+      const idx = updatedDrafts.findIndex(d => d.id === draft.id);
+      if (idx !== -1) updatedDrafts[idx]!.status = "sent";
+      sent++;
+    } catch (err) {
+      errors.push(`${draft.recipientEmail}: ${err instanceof Error ? err.message : "failed"}`);
+    }
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  const totalSent = updatedDrafts.filter(d => d.status === "sent").length;
+  const [updated] = await db.update(campaignsTable)
+    .set({ emailDrafts: updatedDrafts, totalSent, status: "sent", updatedAt: new Date() })
+    .where(eq(campaignsTable.id, id))
+    .returning();
+
+  res.json({ ok: true, sent, failed: errors.length, errors, campaign: updated });
 });
 
 export default router;

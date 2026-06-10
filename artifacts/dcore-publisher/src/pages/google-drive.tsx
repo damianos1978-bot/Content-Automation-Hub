@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -147,6 +147,16 @@ const OAUTH_STATUS_CONF = {
   error: { label: "Error", color: "bg-red-900/40 text-red-400 border-red-700/40" },
 };
 
+interface DriveFile {
+  id: string;
+  name: string;
+  mimeType: string;
+  size?: string;
+  modifiedTime?: string;
+}
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 export default function GoogleDrivePage() {
   const { toast } = useToast();
   const [cfg, setCfg] = useState<DriveConfig>(() => {
@@ -160,6 +170,8 @@ export default function GoogleDrivePage() {
   const [editingUrl, setEditingUrl] = useState(false);
   const [urlInput, setUrlInput] = useState(cfg.folderUrl);
   const [copied, setCopied] = useState(false);
+  const [driveFiles, setDriveFiles] = useState<DriveFile[]>([]);
+  const [testLoading, setTestLoading] = useState(false);
 
   const save = (patch: Partial<DriveConfig>) => {
     const next = { ...cfg, ...patch };
@@ -172,11 +184,58 @@ export default function GoogleDrivePage() {
   const isFullySetup = cfg.oauthStatus === "authorized" && cfg.lastTestResult === "pass";
   const folderId = cfg.folderIdOverride || DRIVE_FOLDER_ID;
 
-  const handleTest = () => {
-    const now = new Date().toISOString();
-    save({ lastTested: now, lastTestResult: "fail" });
-    toast({ title: "Connection test failed", description: "OAuth credentials are not yet configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to Replit secrets first." });
+  const handleAuthorize = () => {
+    window.location.href = "/api/gdrive/auth";
   };
+
+  const handleTest = async () => {
+    const now = new Date().toISOString();
+    setTestLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/gdrive/test`);
+      const result = await res.json() as { ok: boolean; error?: string; message?: string; fileCount?: number; files?: DriveFile[]; needsReauth?: boolean; authorizedAt?: string };
+      if (result.ok) {
+        save({ lastTested: now, lastTestResult: "pass", oauthStatus: "authorized" });
+        setDriveFiles(result.files ?? []);
+        toast({ title: `✓ Drive connected — ${result.fileCount ?? 0} file${result.fileCount !== 1 ? "s" : ""} in folder` });
+      } else if (result.error === "not_configured") {
+        save({ lastTested: now, lastTestResult: "fail" });
+        toast({ title: "Not configured", description: "Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to Replit Secrets.", variant: "destructive" });
+      } else if (result.error === "not_authorized" || result.needsReauth) {
+        save({ lastTested: now, lastTestResult: "fail", oauthStatus: "not_started" });
+        toast({ title: "Not authorized", description: "Click 'Authorize' to connect Google Drive.", variant: "destructive" });
+      } else {
+        save({ lastTested: now, lastTestResult: "fail" });
+        toast({ title: "Connection failed", description: result.message ?? result.error ?? "Unknown error", variant: "destructive" });
+      }
+    } catch {
+      save({ lastTested: now, lastTestResult: "fail" });
+      toast({ title: "Test failed", description: "Could not reach API server.", variant: "destructive" });
+    } finally {
+      setTestLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthResult = params.get("oauth");
+    const oauthMessage = params.get("message");
+    const now = new Date().toISOString();
+    if (oauthResult === "success") {
+      save({ oauthStatus: "authorized" });
+      toast({ title: "Google Drive authorized ✓", description: "Click Test to verify the connection and list files." });
+      window.history.replaceState({}, "", window.location.pathname);
+    } else if (oauthResult === "error") {
+      save({ oauthStatus: "error", lastTested: now, lastTestResult: "fail" });
+      toast({ title: "Authorization failed", description: decodeURIComponent(oauthMessage ?? "Unknown error"), variant: "destructive" });
+      window.history.replaceState({}, "", window.location.pathname);
+    } else {
+      fetch(`${BASE}/api/gdrive/status`)
+        .then(r => r.json() as Promise<{ configured: boolean; authorized: boolean }>)
+        .then(s => { if (s.authorized && cfg.oauthStatus !== "authorized") save({ oauthStatus: "authorized" }); })
+        .catch(() => {});
+    }
+  }, []);
 
   const copyId = () => {
     navigator.clipboard.writeText(folderId);
@@ -231,9 +290,15 @@ export default function GoogleDrivePage() {
                 className="border-[#1e293b] text-slate-300 hover:text-white text-xs h-7">
                 <FolderOpen className="w-3 h-3 mr-1" /> Open Drive <ExternalLink className="w-3 h-3 ml-1" />
               </Button>
-              <Button size="sm" onClick={handleTest}
+              <Button size="sm" onClick={handleAuthorize}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-7">
+                <Link2 className="w-3 h-3 mr-1" /> Authorize
+              </Button>
+              <Button size="sm" onClick={handleTest} disabled={testLoading}
                 className="bg-[#c9a84c] hover:bg-[#a07830] text-[#071018] font-bold text-xs h-7">
-                <Zap className="w-3 h-3 mr-1" /> Test
+                {testLoading
+                  ? <><RefreshCw className="w-3 h-3 mr-1 animate-spin" />Testing…</>
+                  : <><Zap className="w-3 h-3 mr-1" /> Test</>}
               </Button>
             </div>
           </div>

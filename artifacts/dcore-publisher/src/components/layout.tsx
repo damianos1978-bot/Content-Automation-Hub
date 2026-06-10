@@ -45,6 +45,7 @@ const NAV_GROUPS = [
       { href: "/campaigns", label: "Email Campaigns", icon: Megaphone },
       { href: "/letters", label: "Letter Generator", icon: FileText },
       { href: "/estimator", label: "Estimator", icon: Calculator },
+      { href: "/lead-intake", label: "Lead Intake", icon: Globe },
     ],
   },
   {

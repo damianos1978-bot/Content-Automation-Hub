@@ -61,18 +61,18 @@ export interface EstimateForPdf {
 }
 
 const PROJECT_TYPE_LABELS: Record<string, string> = {
-  house_extension:    "House Extension",
-  loft_conversion:    "Loft Conversion",
-  new_build:          "New Build",
-  refurbishment:      "Full Refurbishment",
-  bathroom:           "Bathroom Fit-Out",
-  kitchen:            "Kitchen Fit-Out",
-  structural:         "Structural Works",
-  groundworks:        "Groundworks / Foundations",
-  roofing:            "Roofing Works",
-  plastering:         "Plastering & Dry Lining",
-  tiling:             "Tiling Works",
-  commercial:         "Commercial Fit-Out",
+  house_extension:     "House Extension",
+  loft_conversion:     "Loft Conversion",
+  full_refurbishment:  "Full Refurbishment",
+  structural_works:    "Structural Works",
+  bathroom_renovation: "Bathroom Renovation",
+  kitchen_renovation:  "Kitchen Renovation",
+  roofing:             "Roofing",
+  new_build:           "New Build",
+  commercial_fit_out:  "Commercial Fit-Out",
+  basement_conversion: "Basement Conversion",
+  landscaping:         "Landscaping",
+  general_building:    "General Building",
 };
 
 const STANDARD_LABELS: Record<string, string> = {

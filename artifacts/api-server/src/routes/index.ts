@@ -8,6 +8,8 @@ import planningLeadsRouter from "./planning-leads";
 import campaignsRouter from "./campaigns";
 import lettersRouter from "./letters";
 import estimatesRouter from "./estimates";
+import emailRouter from "./email";
+import gdriveRouter from "./gdrive";
 
 const router: IRouter = Router();
 
@@ -20,5 +22,7 @@ router.use(planningLeadsRouter);
 router.use(campaignsRouter);
 router.use(lettersRouter);
 router.use(estimatesRouter);
+router.use(emailRouter);
+router.use(gdriveRouter);
 
 export default router;

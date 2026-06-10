@@ -2,3 +2,6 @@
 - [DB lib rebuild pattern](db-lib-rebuild.md) — after adding new schema exports, must run `pnpm run typecheck:libs` before leaf artifact typechecks see the new exports
 - [Estimates guide-price formula](estimates-guide-price.md) — guide price low=90%, high=115% of totalExVat, rounded to nearest £500
 - [Integration auth localStorage keys](integration-auth-state.md) — global settings: `dcore_global_settings`; per-integration: `dcore_integration_states`; scheduler: `dcore_scheduler_config`; uploaded logos: `dcore_uploaded_logos`
+- [SMTP email config](smtp-config.md) — getSmtpConfig()/createSmtpTransporter() in routes/email.ts; uses SMTP_HOST/PORT(default 587)/USER/PASS/FROM env vars; tls.rejectUnauthorized=false for compatibility
+- [Google Drive OAuth flow](gdrive-oauth.md) — system_tokens table stores tokens (key="google_drive_token"); /api/gdrive/auth starts flow; callback redirects SPA to /google-drive?oauth=success|error; useEffect handles it
+- [PDF project type keys](pdf-project-type-keys.md) — generateEstimatePdf.ts PROJECT_TYPE_LABELS keys must exactly match estimator.tsx: bathroom_renovation, kitchen_renovation, full_refurbishment, structural_works, commercial_fit_out, basement_conversion, landscaping, general_building + 4 others

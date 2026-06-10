@@ -23,6 +23,7 @@ import SchedulerSettingsPage from "@/pages/scheduler-settings";
 import WebsiteBridgePage from "@/pages/website-bridge";
 import EcosystemPage from "@/pages/ecosystem";
 import SetupGuidePage from "@/pages/setup-guide";
+import LeadIntakePage from "@/pages/lead-intake";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -58,6 +59,7 @@ function Router() {
         <Route path="/website-bridge" component={WebsiteBridgePage} />
         <Route path="/ecosystem" component={EcosystemPage} />
         <Route path="/setup-guide" component={SetupGuidePage} />
+        <Route path="/lead-intake" component={LeadIntakePage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

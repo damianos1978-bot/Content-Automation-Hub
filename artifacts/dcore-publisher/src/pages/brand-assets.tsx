@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Download, Info, Edit2, Check, Copy, Upload, X, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,6 +190,11 @@ export default function BrandAssetsPage() {
   const [masterLogoSupplied, setMasterLogoSupplied] = useState<boolean>(() =>
     localStorage.getItem("dcore_master_logo_supplied") === "true"
   );
+
+  useEffect(() => {
+    setMasterLogoSupplied(true);
+    localStorage.setItem("dcore_master_logo_supplied", "true");
+  }, []);
 
   const markAsSupplied = () => {
     setMasterLogoSupplied(true);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -95,6 +95,12 @@ export default function CampaignsPage() {
   const [activeCampaign, setActiveCampaign] = useState<Campaign | null>(null);
   const [expandedDraft, setExpandedDraft] = useState<string | null>(null);
   const [genLoading, setGenLoading] = useState(false);
+  const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; host: string | null } | null>(null);
+  const [sendLoading, setSendLoading] = useState(false);
+
+  useEffect(() => {
+    apiFetch("/api/email/status").then(setSmtpStatus).catch(() => {});
+  }, []);
 
   const { data: campaigns = [], isLoading } = useQuery<Campaign[]>({
     queryKey: ["campaigns"],
@@ -132,7 +138,7 @@ export default function CampaignsPage() {
     onSuccess: (updated: Campaign) => {
       qc.invalidateQueries({ queryKey: ["campaigns"] });
       setActiveCampaign(updated);
-      toast({ title: "Campaign approved — ready to send manually" });
+      toast({ title: "Campaign approved — ready to send" });
     },
   });
 
@@ -171,6 +177,47 @@ export default function CampaignsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = `campaign-${campaign.id}-pack.json`; a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function testSmtp() {
+    try {
+      const result = await apiFetch("/api/email/test", { method: "POST", body: "{}" });
+      toast({
+        title: result.ok ? "SMTP test passed ✓" : "SMTP test failed",
+        description: result.message ?? result.error,
+        variant: result.ok ? "default" : "destructive",
+      });
+      if (result.ok) {
+        try {
+          const states = JSON.parse(localStorage.getItem("dcore_integration_states") ?? "{}");
+          states.smtp_gmail = { status: "connected", testedAt: new Date().toISOString() };
+          localStorage.setItem("dcore_integration_states", JSON.stringify(states));
+        } catch { /* ignore */ }
+      }
+      apiFetch("/api/email/status").then(setSmtpStatus).catch(() => {});
+    } catch (err) {
+      toast({ title: "SMTP test failed", description: err instanceof Error ? err.message : "Error", variant: "destructive" });
+    }
+  }
+
+  async function sendCampaign(campaign: Campaign) {
+    const draftCount = campaign.emailDrafts.filter(d => d.status === "draft" || d.status === "approved").length;
+    if (!confirm(`Send ${draftCount} email${draftCount !== 1 ? "s" : ""} now via ${smtpStatus?.host ?? "SMTP"}?\n\nThis will deliver them immediately and cannot be undone.`)) return;
+    setSendLoading(true);
+    try {
+      const result = await apiFetch(`/api/campaigns/${campaign.id}/send`, { method: "POST", body: "{}" });
+      qc.invalidateQueries({ queryKey: ["campaigns"] });
+      const updated = await apiFetch(`/api/campaigns/${campaign.id}`);
+      setActiveCampaign(updated);
+      toast({
+        title: `✓ Sent ${result.sent} email${result.sent !== 1 ? "s" : ""}`,
+        description: result.failed > 0 ? `${result.failed} failed to deliver.` : "All emails delivered successfully.",
+      });
+    } catch (err) {
+      toast({ title: "Send failed", description: err instanceof Error ? err.message : "Error", variant: "destructive" });
+    } finally {
+      setSendLoading(false);
+    }
   }
 
   const STAT_ITEMS = stats ? [
@@ -311,9 +358,33 @@ export default function CampaignsPage() {
                     </Button>
                   </div>
                   {activeCampaign.status === "approved" && (
-                    <div className="flex items-start gap-2 bg-green-900/20 border border-green-700/30 rounded-lg p-3">
-                      <CheckCircle className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
-                      <p className="text-green-300 text-sm">Campaign approved. Copy each email draft and send manually via your email client. Mark each contact's status after sending.</p>
+                    <div className={`flex items-center gap-3 border rounded-lg p-3 flex-wrap ${smtpStatus?.configured ? "bg-green-900/20 border-green-700/30" : "bg-amber-900/20 border-amber-700/30"}`}>
+                      {smtpStatus?.configured ? (
+                        <>
+                          <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-green-300 text-sm font-semibold">Ready to send via {smtpStatus.host}</p>
+                            <p className="text-green-400/70 text-xs">Includes unsubscribe footer — all drafts/approved recipients.</p>
+                          </div>
+                          <Button size="sm" className="bg-green-700 hover:bg-green-600 text-white shrink-0 text-xs"
+                            onClick={() => sendCampaign(activeCampaign)} disabled={sendLoading}>
+                            <Send className="w-3.5 h-3.5 mr-1.5" />
+                            {sendLoading ? "Sending…" : "Send Campaign"}
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-amber-300 text-sm font-semibold">SMTP not configured — manual send only</p>
+                            <p className="text-amber-400/70 text-xs">Add SMTP_HOST, SMTP_USER, SMTP_PASS to Replit Secrets to enable one-click sending. Or copy drafts and send via your email client.</p>
+                          </div>
+                          <Button size="sm" variant="outline" className="border-amber-700/50 text-amber-300 hover:bg-amber-900/30 shrink-0 text-xs"
+                            onClick={testSmtp}>
+                            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />Test SMTP
+                          </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </CardContent>
