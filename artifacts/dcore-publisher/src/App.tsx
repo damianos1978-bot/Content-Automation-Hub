@@ -20,6 +20,7 @@ import EstimatorPage from "@/pages/estimator";
 import GoogleDrivePage from "@/pages/google-drive";
 import IntegrationAuthPage from "@/pages/integration-auth";
 import SchedulerSettingsPage from "@/pages/scheduler-settings";
+import WebsiteBridgePage from "@/pages/website-bridge";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -52,6 +53,7 @@ function Router() {
         <Route path="/google-drive" component={GoogleDrivePage} />
         <Route path="/integration-auth" component={IntegrationAuthPage} />
         <Route path="/scheduler" component={SchedulerSettingsPage} />
+        <Route path="/website-bridge" component={WebsiteBridgePage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
