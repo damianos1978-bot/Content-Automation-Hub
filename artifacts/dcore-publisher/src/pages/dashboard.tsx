@@ -1,159 +1,316 @@
-import React from "react";
+import { useState } from "react";
 import { useGetDashboardStats } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { FolderKanban, CheckCircle2, Clock, AlertCircle } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Globe, AlertCircle, Check, ArrowRight, ChevronRight,
+  Cloud, Mail, Share2, Calculator, Palette, Zap,
+  FolderKanban,
+} from "lucide-react";
+
+type SysStatus = "connected" | "partial" | "not_connected" | "operational" | "not_configured";
+
+const STATUS_CONF: Record<SysStatus, { label: string; dot: string; badge: string }> = {
+  connected:     { label: "Connected",     dot: "bg-green-400",  badge: "bg-green-900/40 text-green-400 border-green-700/40" },
+  partial:       { label: "Partial",       dot: "bg-amber-400",  badge: "bg-amber-900/40 text-amber-300 border-amber-700/40" },
+  not_connected: { label: "Not Connected", dot: "bg-slate-600",  badge: "bg-slate-700/40 text-slate-400 border-slate-600/40" },
+  operational:   { label: "Operational",   dot: "bg-green-400",  badge: "bg-green-900/40 text-green-400 border-green-700/40" },
+  not_configured:{ label: "Not Configured",dot: "bg-slate-600",  badge: "bg-slate-700/40 text-slate-400 border-slate-600/40" },
+};
+
+const PRIORITY_DOT: Record<string, string> = {
+  high: "bg-red-400", medium: "bg-amber-400", low: "bg-slate-500",
+};
+const PRIORITY_LABEL: Record<string, string> = {
+  high: "text-red-400", medium: "text-amber-400", low: "text-slate-500",
+};
+
+function readSystemStatus() {
+  try {
+    const bridge    = JSON.parse(localStorage.getItem("dcore_website_bridge")       ?? "{}");
+    const drive     = JSON.parse(localStorage.getItem("dcore_gdrive_config")        ?? "{}");
+    const intStates = JSON.parse(localStorage.getItem("dcore_integration_states")   ?? "{}");
+    const logos     = JSON.parse(localStorage.getItem("dcore_uploaded_logos")       ?? "{}");
+    const masterLogo = localStorage.getItem("dcore_master_logo");
+    const liveConnections = Object.values(bridge.connectionStatuses ?? {}).filter(s => s === "live").length;
+    return { bridge, drive, intStates, logos, masterLogo, liveConnections };
+  } catch {
+    return { bridge: {}, drive: {}, intStates: {}, logos: {}, masterLogo: null, liveConnections: 0 };
+  }
+}
+
+const WIZARD_STEPS = [
+  { id: "identify_cms",         label: "Identify website CMS / hosting",         desc: "WordPress, Wix, Squarespace, or custom?" },
+  { id: "add_estimate_button",  label: "Add 'Get Instant Estimate' button",       desc: "Links website visitors → Auto Publisher" },
+  { id: "connect_lead_forms",   label: "Connect lead forms → CRM",               desc: "Website enquiries auto-create CRM contacts" },
+  { id: "connect_blog",         label: "Connect blog / CMS publishing",          desc: "Auto Publisher pushes drafts to website" },
+  { id: "connect_drive",        label: "Link shared Google Drive folder",        desc: "Shared media between website and Auto Publisher" },
+];
 
 export default function Dashboard() {
-  // Using generated hook (will error gracefully if backend missing)
-  const { data: stats, isLoading, error } = useGetDashboardStats({
-    query: {
-      queryKey: ["dashboardStats"],
-      enabled: true
-    }
+  const { data: stats, isLoading } = useGetDashboardStats({
+    query: { queryKey: ["dashboardStats"], enabled: true },
   });
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map(i => (
-            <Card key={i} className="bg-[#0f1f3d] border-[#1e293b]">
-              <CardHeader className="pb-2"><Skeleton className="h-4 w-24 bg-slate-700" /></CardHeader>
-              <CardContent><Skeleton className="h-8 w-16 bg-slate-700" /></CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    );
-  }
+  const [sys] = useState(readSystemStatus);
 
-  // Fallback data if API is not ready
-  const displayStats = stats || {
-    totalProjects: 42,
-    byStatus: { draft: 5, needs_review: 12, approved: 8, scheduled: 7, posted: 10 },
-    thisWeekPosted: 4,
-    pendingReview: 12,
-    recentActivity: []
+  const driveStatus: SysStatus =
+    sys.drive.oauthStatus === "authorized" && sys.drive.lastTestResult === "pass" ? "connected"
+    : sys.drive.oauthStatus === "in_progress" ? "partial"
+    : "not_connected";
+
+  const emailStatus: SysStatus =
+    sys.intStates.smtp_gmail?.status === "connected" ? "connected"
+    : sys.intStates.smtp_gmail?.status === "pending" ? "partial"
+    : "not_connected";
+
+  const socialStatus: SysStatus =
+    ["facebook","instagram","linkedin","pinterest","youtube"].some(id => sys.intStates[id]?.status === "connected")
+      ? "partial" : "not_connected";
+
+  const gbpStatus: SysStatus =
+    sys.intStates.google_business?.status === "connected" ? "connected" : "not_connected";
+
+  const websiteStatus: SysStatus =
+    sys.liveConnections >= 2 ? "connected"
+    : sys.liveConnections >= 1 ? "partial"
+    : "not_connected";
+
+  const brandingStatus: SysStatus =
+    sys.masterLogo || Object.keys(sys.logos).length > 0 ? "connected" : "not_configured";
+
+  const SYSTEMS: { id: string; label: string; desc: string; status: SysStatus; href: string; Icon: React.ElementType }[] = [
+    { id: "publisher",  label: "Auto Publisher",      desc: "Content pipeline",              status: "operational",  href: "/upload",          Icon: Zap },
+    { id: "website",    label: "D-Core Website",      desc: "dcoreconstruction.co.uk",       status: websiteStatus,  href: "/website-bridge",  Icon: Globe },
+    { id: "estimator",  label: "Estimator",           desc: "Quotes & cost breakdowns",      status: "operational",  href: "/estimator",       Icon: Calculator },
+    { id: "drive",      label: "Google Drive",        desc: "Photo import pipeline",         status: driveStatus,    href: "/google-drive",    Icon: Cloud },
+    { id: "email",      label: "Email / SMTP",        desc: "Campaigns & outreach",          status: emailStatus,    href: "/integration-auth",Icon: Mail },
+    { id: "social",     label: "Social Media",        desc: "FB · IG · LinkedIn · Pinterest",status: socialStatus,   href: "/integration-auth",Icon: Share2 },
+    { id: "gbp",        label: "Google Business",     desc: "GBP posts & reviews",           status: gbpStatus,      href: "/integration-auth",Icon: Globe },
+    { id: "branding",   label: "Brand Assets",        desc: "Logo & colour palette",         status: brandingStatus, href: "/brand-assets",    Icon: Palette },
+  ];
+
+  const activeCount = SYSTEMS.filter(s => s.status === "connected" || s.status === "operational").length;
+
+  type Priority = "high" | "medium" | "low";
+  const nextActions: { priority: Priority; label: string; action: string; href: string }[] = [];
+
+  if (emailStatus !== "connected")
+    nextActions.push({ priority: "high", label: "Configure email sending (SMTP)", action: "Gmail App Password, Brevo, or Mailgun — takes 10 min", href: "/integration-auth" });
+  if (websiteStatus === "not_connected")
+    nextActions.push({ priority: "high", label: "Connect website to Auto Publisher", action: "Add Estimate button to dcoreconstruction.co.uk", href: "/website-bridge" });
+  if (driveStatus === "not_connected")
+    nextActions.push({ priority: "medium", label: "Connect Google Drive", action: "Add OAuth credentials to Replit Secrets", href: "/google-drive" });
+  if (brandingStatus === "not_configured")
+    nextActions.push({ priority: "medium", label: "Upload company logo", action: "One file upload — used for all formats automatically", href: "/brand-assets" });
+  if (gbpStatus === "not_connected")
+    nextActions.push({ priority: "medium", label: "Connect Google Business Profile", action: "Most important social channel for construction", href: "/integration-auth" });
+  if (socialStatus === "not_connected")
+    nextActions.push({ priority: "low", label: "Connect social media accounts", action: "Facebook, Instagram, LinkedIn, Pinterest tokens", href: "/integration-auth" });
+
+  const wizardDone = WIZARD_STEPS.filter(s => sys.bridge.checklist?.[s.id]).length;
+
+  const displayStats = stats ?? {
+    totalProjects: 0, pendingReview: 0, thisWeekPosted: 0,
+    byStatus: { scheduled: 0 }, recentActivity: [],
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+      {/* Header */}
+      <div className="flex items-start justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-white mb-0.5">D-Core Command Centre</h1>
+          <p className="text-slate-400 text-sm">One project. Website + Publisher + CRM + Estimator — all connected.</p>
+        </div>
+        <div className="flex items-center gap-2 text-xs bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2">
+          <span className="text-slate-400">dcoreconstruction.co.uk</span>
+          <ArrowRight className="w-3 h-3 text-slate-600" />
+          <span className="text-[#c9a84c] font-medium">content-automation-hub.replit.app</span>
+        </div>
+      </div>
+
+      {/* System Health Grid */}
       <div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">Welcome to Command Centre</h1>
-        <p className="text-slate-400 mt-1">Here's what's happening with D-Core's content today.</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-[#0f1f3d] border-[#1e293b] hover:border-[#f97316]/50 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-300">Total Projects</CardTitle>
-            <FolderKanban className="w-4 h-4 text-[#f97316]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-white">{displayStats.totalProjects}</div>
-            <p className="text-xs text-slate-500 mt-1">Across all statuses</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-[#0f1f3d] border-[#1e293b] hover:border-[#f97316]/50 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-300">Pending Review</CardTitle>
-            <AlertCircle className="w-4 h-4 text-amber-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-white">{displayStats.pendingReview}</div>
-            <p className="text-xs text-slate-500 mt-1">Needs your approval</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-[#0f1f3d] border-[#1e293b] hover:border-[#f97316]/50 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-300">Scheduled</CardTitle>
-            <Clock className="w-4 h-4 text-purple-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-white">{displayStats.byStatus?.scheduled || 0}</div>
-            <p className="text-xs text-slate-500 mt-1">Ready to post</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-[#0f1f3d] border-[#1e293b] hover:border-[#f97316]/50 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-300">Posted This Week</CardTitle>
-            <CheckCircle2 className="w-4 h-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-white">{displayStats.thisWeekPosted}</div>
-            <p className="text-xs text-slate-500 mt-1">Successfully published</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 bg-[#0f1f3d] border-[#1e293b]">
-          <CardHeader>
-            <CardTitle className="text-white">Recent Activity</CardTitle>
-            <CardDescription className="text-slate-400">Your latest uploaded and generated projects</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {displayStats.recentActivity && displayStats.recentActivity.length > 0 ? (
-              <div className="space-y-4">
-                {displayStats.recentActivity.map((project: any) => (
-                  <div key={project.id} className="flex items-center justify-between p-3 rounded-lg bg-[#0a1628] border border-[#1e293b]">
-                    <div>
-                      <h4 className="text-sm font-medium text-white">{project.title}</h4>
-                      <p className="text-xs text-slate-500 capitalize">{project.projectType.replace('_', ' ')}</p>
-                    </div>
-                    <Link href={`/projects/${project.id}`}>
-                      <Button variant="outline" size="sm" className="border-[#1e293b] text-slate-300 hover:text-white hover:bg-[#1e293b]">View</Button>
-                    </Link>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">System Health</h2>
+          <span className="text-xs text-slate-600">{activeCount}/{SYSTEMS.length} systems active</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {SYSTEMS.map(s => {
+            const conf = STATUS_CONF[s.status];
+            return (
+              <Link key={s.id} href={s.href}>
+                <div className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-3 hover:border-[#c9a84c]/40 transition-colors cursor-pointer h-full">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className={`w-2 h-2 rounded-full shrink-0 ${conf.dot}`} />
+                    <span className="text-white text-xs font-semibold truncate">{s.label}</span>
                   </div>
-                ))}
+                  <p className="text-[10px] text-slate-500 mb-2 leading-tight">{s.desc}</p>
+                  <Badge className={`text-[10px] border ${conf.badge}`}>{conf.label}</Badge>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Next Actions + Website Wizard */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        {/* Next Actions */}
+        <Card className="bg-[#0f1f3d] border-[#1e293b]">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-white text-sm flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-[#f97316]" />
+                Priority Next Actions
+              </CardTitle>
+              <span className="text-xs text-slate-500">{nextActions.length} open</span>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-2">
+            {nextActions.length === 0 ? (
+              <div className="bg-green-900/20 border border-green-700/30 rounded-lg p-4 text-center">
+                <Check className="w-5 h-5 text-green-400 mx-auto mb-1.5" />
+                <p className="text-sm text-green-400 font-medium">All systems connected!</p>
+                <p className="text-xs text-slate-500 mt-0.5">D-Core is fully automated.</p>
               </div>
             ) : (
-              <div className="text-center py-8">
-                <p className="text-slate-400 text-sm mb-4">No recent activity yet.</p>
-                <Link href="/upload">
-                  <Button className="bg-[#f97316] hover:bg-[#ea6c00] text-white">Create First Project</Button>
+              nextActions.map((a, i) => (
+                <Link key={i} href={a.href}>
+                  <div className="flex items-start gap-3 bg-[#0a1628] rounded-lg px-3 py-2.5 hover:bg-[#1e293b]/40 transition-colors cursor-pointer">
+                    <div className={`w-2 h-2 rounded-full ${PRIORITY_DOT[a.priority]} shrink-0 mt-1.5`} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-white font-medium leading-tight">{a.label}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{a.action}</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+                  </div>
                 </Link>
-              </div>
+              ))
+            )}
+            {nextActions.length > 0 && (
+              <p className="text-[10px] text-slate-600 pt-1 leading-relaxed">
+                <span className={PRIORITY_LABEL.high}>● High</span> = blocks key features &nbsp;
+                <span className={PRIORITY_LABEL.medium}>● Med</span> = needed soon &nbsp;
+                <span className={PRIORITY_LABEL.low}>● Low</span> = optional
+              </p>
             )}
           </CardContent>
         </Card>
 
-        <Card className="bg-[#0f1f3d] border-[#1e293b]">
-          <CardHeader>
-            <CardTitle className="text-white">Quick Actions</CardTitle>
+        {/* Website Connection Wizard */}
+        <Card className="bg-[#0f1f3d] border-[#c9a84c]/20">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-white text-sm flex items-center gap-2">
+                <Globe className="w-4 h-4 text-[#c9a84c]" />
+                Website Connection Wizard
+              </CardTitle>
+              <span className="text-xs text-slate-500">{wizardDone}/{WIZARD_STEPS.length} done</span>
+            </div>
+            <p className="text-[10px] text-slate-500">Connect dcoreconstruction.co.uk — step by step</p>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <Link href="/upload" className="block">
-              <div className="w-full flex items-center p-3 rounded-lg bg-[#0a1628] border border-[#1e293b] hover:border-[#f97316] transition-colors cursor-pointer group">
-                <div className="bg-[#f97316]/10 p-2 rounded-md mr-3 group-hover:bg-[#f97316]/20">
-                  <FolderKanban className="w-4 h-4 text-[#f97316]" />
+          <CardContent className="pt-0 space-y-2">
+            {WIZARD_STEPS.map((step, i) => {
+              const done = !!sys.bridge.checklist?.[step.id];
+              return (
+                <div key={step.id} className={`flex items-start gap-3 rounded-lg px-3 py-2 ${done ? "bg-green-900/10 border border-green-700/20" : "bg-[#0a1628]"}`}>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${done ? "bg-green-900/50 text-green-400" : "bg-[#0f1f3d] border border-[#1e293b] text-slate-500"}`}>
+                    {done ? <Check className="w-3 h-3" /> : <span className="text-[9px] font-bold">{i + 1}</span>}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-sm font-medium leading-tight ${done ? "text-slate-500 line-through" : "text-white"}`}>{step.label}</p>
+                    <p className="text-[10px] text-slate-500 mt-0.5">{step.desc}</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-sm font-medium text-white">Upload New Media</h4>
-                  <p className="text-xs text-slate-500">Start a new project</p>
-                </div>
-              </div>
-            </Link>
-            
-            <Link href="/status-board" className="block">
-              <div className="w-full flex items-center p-3 rounded-lg bg-[#0a1628] border border-[#1e293b] hover:border-[#f97316] transition-colors cursor-pointer group">
-                <div className="bg-[#f97316]/10 p-2 rounded-md mr-3 group-hover:bg-[#f97316]/20">
-                  <AlertCircle className="w-4 h-4 text-[#f97316]" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium text-white">Review Pending</h4>
-                  <p className="text-xs text-slate-500">{displayStats.pendingReview} items waiting</p>
-                </div>
-              </div>
+              );
+            })}
+            <Link href="/website-bridge">
+              <Button className="w-full mt-1 bg-[#c9a84c] hover:bg-[#a07830] text-[#071018] font-bold text-xs h-8">
+                Open Website Bridge <ArrowRight className="w-3 h-3 ml-1.5" />
+              </Button>
             </Link>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Content Pipeline Stats */}
+      <div>
+        <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mb-3">Content Pipeline</h2>
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[1,2,3,4].map(i => <Skeleton key={i} className="h-20 bg-slate-700 rounded-xl" />)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: "Total Projects", value: displayStats.totalProjects,            color: "text-[#f97316]", href: "/projects" },
+              { label: "Pending Review", value: displayStats.pendingReview,            color: "text-amber-400",  href: "/status-board" },
+              { label: "Scheduled",      value: displayStats.byStatus?.scheduled ?? 0, color: "text-purple-400", href: "/calendar" },
+              { label: "Posted This Week",value: displayStats.thisWeekPosted,          color: "text-green-400",  href: "/projects" },
+            ].map(s => (
+              <Link key={s.label} href={s.href}>
+                <div className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-4 hover:border-[#f97316]/30 transition-colors cursor-pointer">
+                  <div className={`text-2xl font-bold ${s.color} mb-0.5`}>{s.value}</div>
+                  <p className="text-xs text-slate-400">{s.label}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Projects */}
+      {(displayStats.recentActivity?.length ?? 0) > 0 && (
+        <Card className="bg-[#0f1f3d] border-[#1e293b]">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-white text-sm flex items-center gap-2">
+                <FolderKanban className="w-4 h-4 text-[#f97316]" />
+                Recent Projects
+              </CardTitle>
+              <Link href="/projects">
+                <span className="text-xs text-[#c9a84c] hover:underline cursor-pointer">View all</span>
+              </Link>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-2">
+            {displayStats.recentActivity!.slice(0, 4).map((project: any) => (
+              <div key={project.id} className="flex items-center justify-between bg-[#0a1628] rounded-lg px-3 py-2.5">
+                <div>
+                  <p className="text-sm text-white font-medium">{project.title}</p>
+                  <p className="text-xs text-slate-500 capitalize">{project.projectType?.replace(/_/g, " ")}</p>
+                </div>
+                <Link href={`/projects/${project.id}`}>
+                  <Button variant="outline" size="sm" className="border-[#1e293b] text-slate-300 hover:text-white text-xs h-7">View</Button>
+                </Link>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Quick links bar */}
+      <div className="flex flex-wrap gap-2 pt-1">
+        {[
+          { label: "New Project", href: "/upload" },
+          { label: "Contacts & CRM", href: "/contacts" },
+          { label: "Email Campaigns", href: "/campaigns" },
+          { label: "Planning Leads", href: "/planning-leads" },
+          { label: "Status Board", href: "/status-board" },
+        ].map(l => (
+          <Link key={l.href} href={l.href}>
+            <Button variant="outline" size="sm" className="border-[#1e293b] text-slate-400 hover:text-white hover:border-[#c9a84c]/40 text-xs">
+              {l.label}
+            </Button>
+          </Link>
+        ))}
       </div>
     </div>
   );

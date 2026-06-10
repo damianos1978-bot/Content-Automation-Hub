@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
   CheckSquare, Square, ExternalLink, AlertCircle, ChevronDown,
-  ChevronUp, ShieldCheck, Info, Settings, Zap,
+  ChevronUp, ShieldCheck, Info, Settings, Zap, Mail, Copy, Check,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -286,6 +286,213 @@ function defaultState(): IntegrationState {
   return { status: "not_connected", accountUrl: "", notes: "", lastTested: null, lastConnected: null, checklistDone: {} };
 }
 
+const SMTP_PROVIDERS = [
+  {
+    id: "gmail",
+    label: "Gmail App Password",
+    badge: "Most common",
+    badgeColor: "bg-blue-900/40 text-blue-300 border-blue-700/40",
+    intro: "Uses your existing Gmail account. Requires 2-Step Verification to be ON. Uses an App Password — NOT your main Gmail password.",
+    values: [
+      { key: "SMTP_HOST",  value: "smtp.gmail.com",                    secret: false, note: "Google mail server" },
+      { key: "SMTP_PORT",  value: "587",                               secret: false, note: "TLS port" },
+      { key: "SMTP_USER",  value: "info@dcoreconstruction.co.uk",      secret: false, note: "Your Gmail / Google Workspace address" },
+      { key: "SMTP_PASS",  value: "[16-character App Password]",       secret: true,  note: "Generate at myaccount.google.com → Security → App Passwords" },
+    ],
+    setupUrl: "https://myaccount.google.com/apppasswords",
+    setupLabel: "Generate Gmail App Password",
+    steps: [
+      "Sign in to your Google Account at myaccount.google.com",
+      "Go to Security → 2-Step Verification (must be ON first)",
+      "Scroll down to App Passwords — click it",
+      "Select App: Mail, Device: Other → enter 'D-Core Publisher'",
+      "Copy the 16-character password generated",
+      "Add it to Replit Secrets as SMTP_PASS",
+    ],
+  },
+  {
+    id: "brevo",
+    label: "Brevo (Sendinblue)",
+    badge: "300 free/day",
+    badgeColor: "bg-green-900/40 text-green-300 border-green-700/40",
+    intro: "Free tier: 300 emails/day. Good for campaigns. Create a free account at brevo.com, then get the SMTP key from Settings → SMTP & API.",
+    values: [
+      { key: "SMTP_HOST",  value: "smtp-relay.brevo.com",              secret: false, note: "Brevo relay server" },
+      { key: "SMTP_PORT",  value: "587",                               secret: false, note: "TLS port" },
+      { key: "SMTP_USER",  value: "[your Brevo login email]",          secret: false, note: "The email you signed up to Brevo with" },
+      { key: "SMTP_PASS",  value: "[Brevo SMTP Key]",                  secret: true,  note: "From Brevo dashboard → Settings → SMTP & API → Generate SMTP Key" },
+    ],
+    setupUrl: "https://app.brevo.com/settings/keys/smtp",
+    setupLabel: "Get Brevo SMTP Key",
+    steps: [
+      "Create a free account at brevo.com",
+      "Go to Settings → SMTP & API",
+      "Click Generate a new SMTP Key",
+      "Copy the key (shown once only)",
+      "Add it to Replit Secrets as SMTP_PASS",
+      "Add your Brevo login email as SMTP_USER",
+    ],
+  },
+  {
+    id: "mailgun",
+    label: "Mailgun",
+    badge: "100 free/day",
+    badgeColor: "bg-purple-900/40 text-purple-300 border-purple-700/40",
+    intro: "100 emails/day on the free tier. Good for transactional mail. Requires domain verification for best deliverability.",
+    values: [
+      { key: "SMTP_HOST",  value: "smtp.mailgun.org",                  secret: false, note: "Mailgun server" },
+      { key: "SMTP_PORT",  value: "587",                               secret: false, note: "TLS port" },
+      { key: "SMTP_USER",  value: "postmaster@[your-mailgun-domain]",  secret: false, note: "From Mailgun domain settings" },
+      { key: "SMTP_PASS",  value: "[Mailgun SMTP password]",           secret: true,  note: "From Mailgun → Sending → Domain Settings → SMTP credentials" },
+    ],
+    setupUrl: "https://app.mailgun.com/mg/sending/domains",
+    setupLabel: "Open Mailgun Dashboard",
+    steps: [
+      "Sign up at mailgun.com",
+      "Add and verify your sending domain (or use the sandbox domain for testing)",
+      "Go to Sending → Domain Settings → SMTP credentials",
+      "Copy the postmaster username and password",
+      "Add the password to Replit Secrets as SMTP_PASS",
+      "Add the postmaster address as SMTP_USER",
+    ],
+  },
+];
+
+function SmtpQuickSetup({ smtpState, onUpdateState }: {
+  smtpState: IntegrationState;
+  onUpdateState: (patch: Partial<IntegrationState>) => void;
+}) {
+  const [activeProvider, setActiveProvider] = useState("gmail");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const provider = SMTP_PROVIDERS.find(p => p.id === activeProvider)!;
+  const isConnected = smtpState.status === "connected";
+
+  const copyValue = (key: string, value: string) => {
+    if (value.startsWith("[")) return;
+    navigator.clipboard.writeText(value);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1500);
+    toast({ title: `${key} copied` });
+  };
+
+  return (
+    <Card className="bg-[#0f1f3d] border-[#f97316]/30">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-white text-sm flex items-center gap-2">
+            <Mail className="w-4 h-4 text-[#f97316]" />
+            Email / SMTP Quick Setup
+            <Badge className="text-[10px] bg-red-900/40 text-red-300 border-red-700/40">Required for email campaigns</Badge>
+          </CardTitle>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-500">Status:</span>
+            <Badge className={`text-[10px] border ${STATUS_CONFIG[smtpState.status].color}`}>
+              {STATUS_CONFIG[smtpState.status].label}
+            </Badge>
+          </div>
+        </div>
+        <p className="text-xs text-slate-400">
+          Choose a provider below, add the four values to Replit Secrets, then mark as Connected.
+          No credentials are stored here — only in Replit Secrets.
+        </p>
+      </CardHeader>
+      <CardContent className="pt-0 space-y-4">
+
+        {/* Provider tabs */}
+        <div className="flex gap-2 flex-wrap">
+          {SMTP_PROVIDERS.map(p => (
+            <button key={p.id} onClick={() => setActiveProvider(p.id)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                activeProvider === p.id
+                  ? "bg-[#f97316] border-[#f97316] text-white"
+                  : "bg-[#0a1628] border-[#1e293b] text-slate-400 hover:text-white hover:border-[#1e293b]"
+              }`}>
+              {p.label}
+              {activeProvider === p.id && <Badge className={`text-[9px] border ml-1 ${p.badgeColor}`}>{p.badge}</Badge>}
+            </button>
+          ))}
+        </div>
+
+        {/* Provider info */}
+        <div className="bg-[#0a1628] rounded-lg p-3 text-xs text-slate-400 border border-[#1e293b]">
+          {provider.intro}
+        </div>
+
+        {/* Values grid */}
+        <div className="space-y-2">
+          <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Add these to Replit Secrets (padlock icon in sidebar)</p>
+          {provider.values.map(v => (
+            <div key={v.key} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 border ${v.secret ? "bg-red-900/10 border-red-800/30" : "bg-[#0a1628] border-[#1e293b]"}`}>
+              <div className="w-28 shrink-0">
+                <code className="text-xs text-[#c9a84c] font-mono">{v.key}</code>
+                {v.secret && <span className="ml-1 text-[9px] text-red-400 font-medium">SECRET</span>}
+              </div>
+              <code className="flex-1 text-xs text-white font-mono truncate">{v.value}</code>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[10px] text-slate-600 hidden sm:block max-w-[160px] truncate">{v.note}</span>
+                {!v.value.startsWith("[") && (
+                  <button onClick={() => copyValue(v.key, v.value)}
+                    className="text-slate-500 hover:text-slate-200 transition-colors">
+                    {copiedKey === v.key ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Setup steps */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-2">Setup Steps</p>
+            <div className="space-y-1.5">
+              {provider.steps.map((step, i) => (
+                <div key={i} className="flex items-start gap-2 text-xs text-slate-400">
+                  <span className="w-4 h-4 rounded-full bg-[#0a1628] border border-[#1e293b] flex items-center justify-center text-[9px] text-slate-500 shrink-0 mt-0.5 font-bold">{i + 1}</span>
+                  <span>{step}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div className="bg-blue-900/20 border border-blue-700/30 rounded-lg p-3">
+              <p className="text-[10px] text-blue-300 font-semibold mb-1 flex items-center gap-1">
+                <Info className="w-3 h-3" /> Where to add Replit Secrets
+              </p>
+              <p className="text-xs text-blue-300">
+                Click the <strong>padlock icon</strong> in the left Replit sidebar → Secrets → add each key/value pair.
+                Secrets are encrypted and never visible in code.
+              </p>
+            </div>
+            <a href={provider.setupUrl} target="_blank" rel="noopener noreferrer">
+              <Button size="sm" variant="outline" className="w-full border-[#1e293b] text-slate-300 hover:text-white text-xs">
+                <ExternalLink className="w-3 h-3 mr-1.5" /> {provider.setupLabel}
+              </Button>
+            </a>
+          </div>
+        </div>
+
+        {/* Status action row */}
+        <div className="flex items-center justify-between pt-2 border-t border-[#1e293b] flex-wrap gap-2">
+          <p className="text-xs text-slate-500">Once all 4 secrets are added and tested, mark as Connected.</p>
+          <div className="flex gap-2">
+            {(["not_connected","pending","connected","error"] as const).map(s => (
+              <button key={s} onClick={() => onUpdateState({ status: s })}
+                className={`text-[10px] px-2 py-1 rounded border transition-colors ${
+                  smtpState.status === s ? STATUS_CONFIG[s].color : "border-[#1e293b] text-slate-600 hover:text-slate-400"
+                }`}>
+                {STATUS_CONFIG[s].label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 const STATUS_CONFIG: Record<ConnectionStatus, { label: string; color: string }> = {
   not_connected: { label: "Not Connected", color: "bg-slate-700/40 text-slate-400 border-slate-600/40" },
   pending: { label: "Pending Setup", color: "bg-amber-900/40 text-amber-300 border-amber-700/40" },
@@ -344,6 +551,9 @@ export default function IntegrationAuthPage() {
           Configure credentials and connection status for all external integrations. API keys must be stored as Replit secrets — never in plain text fields.
         </p>
       </div>
+
+      {/* SMTP Quick Setup */}
+      <SmtpQuickSetup smtpState={getState("smtp_gmail")} onUpdateState={(patch) => updateState("smtp_gmail", patch)} />
 
       {/* Global Settings */}
       <Card className="bg-[#0f1f3d] border-[#c9a84c]/30">
