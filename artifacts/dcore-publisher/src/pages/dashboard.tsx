@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Globe, AlertCircle, Check, ArrowRight, ChevronRight,
   Cloud, Mail, Share2, Calculator, Palette, Zap,
-  FolderKanban, RefreshCw, Lock, ExternalLink,
+  FolderKanban, RefreshCw, Lock, ExternalLink, Layers, FolderOpen,
 } from "lucide-react";
 
 type SysStatus = "connected" | "partial" | "not_connected" | "operational" | "not_configured";
@@ -373,6 +373,79 @@ export default function Dashboard() {
         </Card>
       </div>
 
+      {/* Ecosystem Hub card */}
+      <Card className="bg-[#0f1f3d] border-[#c9a84c]/20">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#c9a84c]" />
+              D-Core Ecosystem Hub
+            </CardTitle>
+            <Link href="/ecosystem">
+              <span className="text-xs text-[#c9a84c] hover:underline cursor-pointer">Pełny widok →</span>
+            </Link>
+          </div>
+          <p className="text-[10px] text-slate-500">Trzy projekty Replit — jedna mapa ekosystemu</p>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {[
+              {
+                name: "Content Automation Hub",
+                role: "Content · CRM · Estimator",
+                url: "content-automation-hub.replit.app",
+                Icon: Zap,
+                dot: "bg-green-400",
+                iconBg: "bg-[#c9a84c]/20",
+                iconColor: "text-[#c9a84c]",
+                badge: "Running",
+                badgeCss: "bg-green-900/40 text-green-400 border-green-700/40",
+              },
+              {
+                name: "Shadow Drive Manager",
+                role: "Google Drive · Import zdjęć",
+                url: "",
+                Icon: FolderOpen,
+                dot: "bg-amber-400",
+                iconBg: "bg-blue-900/30",
+                iconColor: "text-blue-400",
+                badge: "URL needed",
+                badgeCss: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+              },
+              {
+                name: "D-Core Construction",
+                role: "Publiczna strona · 123 Reg",
+                url: "dcoreconstruction.co.uk",
+                Icon: Globe,
+                dot: "bg-amber-400",
+                iconBg: "bg-slate-800/50",
+                iconColor: "text-slate-400",
+                badge: "Partial",
+                badgeCss: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+              },
+            ].map(p => (
+              <div key={p.name} className="bg-[#0a1628] border border-[#1e293b] rounded-lg p-3 flex items-start gap-2.5">
+                <div className={`w-7 h-7 rounded-lg ${p.iconBg} flex items-center justify-center shrink-0 mt-0.5`}>
+                  <p.Icon className={`w-4 h-4 ${p.iconColor}`} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${p.dot}`} />
+                    <span className="text-white text-xs font-semibold truncate">{p.name}</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mb-1.5">{p.role}</p>
+                  {p.url ? (
+                    <code className="text-[10px] text-slate-600 block truncate">{p.url}</code>
+                  ) : (
+                    <Link href="/ecosystem"><span className="text-[10px] text-amber-400 hover:underline cursor-pointer">Wpisz URL →</span></Link>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Recent Projects */}
       {(displayStats.recentActivity?.length ?? 0) > 0 && (
         <Card className="bg-[#0f1f3d] border-[#1e293b]">
@@ -412,6 +485,7 @@ export default function Dashboard() {
           { label: "Planning Leads",   href: "/planning-leads" },
           { label: "Status Board",     href: "/status-board" },
           { label: "Website Bridge",   href: "/website-bridge" },
+          { label: "Ecosystem Hub",    href: "/ecosystem" },
         ].map(l => (
           <Link key={l.href} href={l.href}>
             <Button variant="outline" size="sm" className="border-[#1e293b] text-slate-400 hover:text-white hover:border-[#c9a84c]/40 text-xs">
