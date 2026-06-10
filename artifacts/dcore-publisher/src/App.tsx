@@ -22,6 +22,7 @@ import IntegrationAuthPage from "@/pages/integration-auth";
 import SchedulerSettingsPage from "@/pages/scheduler-settings";
 import WebsiteBridgePage from "@/pages/website-bridge";
 import EcosystemPage from "@/pages/ecosystem";
+import SetupGuidePage from "@/pages/setup-guide";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -56,6 +57,7 @@ function Router() {
         <Route path="/scheduler" component={SchedulerSettingsPage} />
         <Route path="/website-bridge" component={WebsiteBridgePage} />
         <Route path="/ecosystem" component={EcosystemPage} />
+        <Route path="/setup-guide" component={SetupGuidePage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
