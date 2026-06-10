@@ -13,8 +13,9 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import {
   Plus, Calculator, TrendingUp, Eye, CheckCircle2, XCircle,
-  MapPin, Phone, Mail, Trash2, Edit2, ClipboardList, ChevronDown,
+  MapPin, Phone, Mail, Trash2, Edit2, ClipboardList, ChevronDown, FileDown,
 } from "lucide-react";
+import { downloadEstimatePdf } from "@/lib/generateEstimatePdf";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 async function apiFetch(path: string, opts?: RequestInit) {
@@ -249,6 +250,10 @@ export default function EstimatorPage() {
                     <p className="text-[10px] text-slate-600">{new Date(e.createdAt).toLocaleDateString("en-GB")}</p>
                   </div>
                   <div className="flex gap-1" onClick={ev => ev.stopPropagation()}>
+                    <Button size="sm" variant="ghost" onClick={() => downloadEstimatePdf(e)}
+                      className="h-8 w-8 p-0 text-slate-400 hover:text-[#c9a84c]" title="Download PDF">
+                      <FileDown className="w-3.5 h-3.5" />
+                    </Button>
                     <Button size="sm" variant="ghost" onClick={() => openEdit(e)} className="h-8 w-8 p-0 text-slate-400 hover:text-white">
                       <Edit2 className="w-3.5 h-3.5" />
                     </Button>
@@ -514,6 +519,20 @@ export default function EstimatorPage() {
               <Button onClick={handleSave} disabled={createMut.isPending || updateMut.isPending} className="flex-1 bg-[#f97316] hover:bg-[#ea6c00] text-white">
                 {editId ? "Update Estimate" : "Save Estimate"}
               </Button>
+              {editId && (
+                <Button
+                  variant="outline"
+                  className="border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c]/10 hover:border-[#c9a84c] shrink-0"
+                  onClick={() => {
+                    const saved = { ...form, id: editId, createdAt: new Date().toISOString() };
+                    downloadEstimatePdf(saved);
+                  }}
+                  title="Download PDF estimate"
+                >
+                  <FileDown className="w-4 h-4 mr-2" />
+                  Download PDF
+                </Button>
+              )}
               <Button variant="ghost" onClick={() => setSheetOpen(false)} className="text-slate-400 hover:text-white">
                 Cancel
               </Button>
