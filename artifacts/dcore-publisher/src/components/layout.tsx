@@ -6,7 +6,6 @@ import {
   FolderKanban,
   CalendarDays,
   LayoutTemplate,
-  Blocks,
   KanbanSquare,
   Menu,
   Users,
@@ -14,6 +13,10 @@ import {
   FileText,
   Megaphone,
   Palette,
+  Calculator,
+  ShieldCheck,
+  FolderOpen,
+  Clock,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -29,7 +32,6 @@ const NAV_GROUPS = [
       { href: "/calendar", label: "Content Calendar", icon: CalendarDays },
       { href: "/templates", label: "Templates", icon: LayoutTemplate },
       { href: "/status-board", label: "Status Board", icon: KanbanSquare },
-      { href: "/integrations", label: "Integrations", icon: Blocks },
     ],
   },
   {
@@ -39,6 +41,15 @@ const NAV_GROUPS = [
       { href: "/contacts", label: "Contacts & CRM", icon: Users },
       { href: "/campaigns", label: "Email Campaigns", icon: Megaphone },
       { href: "/letters", label: "Letter Generator", icon: FileText },
+      { href: "/estimator", label: "Estimator", icon: Calculator },
+    ],
+  },
+  {
+    label: "Connections",
+    items: [
+      { href: "/integration-auth", label: "Integrations & Auth", icon: ShieldCheck },
+      { href: "/google-drive", label: "Google Drive", icon: FolderOpen },
+      { href: "/scheduler", label: "Scheduler & Approvals", icon: Clock },
     ],
   },
   {

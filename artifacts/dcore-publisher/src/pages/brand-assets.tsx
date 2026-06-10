@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Info, Edit2, Check, Copy } from "lucide-react";
+import { Download, Info, Edit2, Check, Copy, Upload, X, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -92,6 +92,50 @@ export default function BrandAssetsPage() {
   const [stripInput, setStripInput] = useState("");
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
 
+  const LOGO_SLOTS = [
+    { id: "full", label: "Full Logo", desc: "Letterheads, emails, large displays", aspect: "3:2" },
+    { id: "compact", label: "Header Logo", desc: "Website header, sidebar", aspect: "16:5" },
+    { id: "square", label: "Square Logo", desc: "Social media profiles", aspect: "1:1" },
+    { id: "favicon", label: "Favicon", desc: "Browser tab, app icon", aspect: "1:1" },
+    { id: "social_preview", label: "Social Preview", desc: "1200×630 for sharing", aspect: "16:9" },
+  ];
+
+  const [uploadedLogos, setUploadedLogos] = useState<Record<string, string>>(() => {
+    try { return JSON.parse(localStorage.getItem("dcore_uploaded_logos") ?? "{}"); }
+    catch { return {}; }
+  });
+
+  const handleLogoUpload = (slotId: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
+      const next = { ...uploadedLogos, [slotId]: dataUrl };
+      setUploadedLogos(next);
+      localStorage.setItem("dcore_uploaded_logos", JSON.stringify(next));
+      toast({ title: `${LOGO_SLOTS.find(s => s.id === slotId)?.label ?? "Logo"} uploaded` });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeLogo = (slotId: string) => {
+    const next = { ...uploadedLogos };
+    delete next[slotId];
+    setUploadedLogos(next);
+    localStorage.setItem("dcore_uploaded_logos", JSON.stringify(next));
+  };
+
+  const downloadUploadedLogo = (slotId: string) => {
+    const dataUrl = uploadedLogos[slotId];
+    if (!dataUrl) return;
+    const ext = dataUrl.startsWith("data:image/png") ? "png" : dataUrl.startsWith("data:image/svg") ? "svg" : "jpg";
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `dcore-logo-${slotId}.${ext}`;
+    a.click();
+  };
+
   const handleSaveStrip = () => {
     setDsBrothersText(stripInput);
     setEditingStrip(false);
@@ -145,7 +189,75 @@ export default function BrandAssetsPage() {
       <div>
         <h1 className="text-2xl font-bold text-white mb-1">Brand Assets</h1>
         <p className="text-slate-400 text-sm">
-          D-CORE Construction Ltd logo variants — download SVGs, manage the DS Brothers bottom strip, and reference brand colours.
+          Upload official logo files, download SVG variants, manage the DS Brothers bottom strip, and reference brand colours.
+        </p>
+      </div>
+
+      {/* Upload Official Logo Files */}
+      <div className="bg-[#0f1f3d] border border-[#1a3050] rounded-xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-white font-semibold mb-0.5 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#c9a84c] inline-block" />
+              Upload Official Logo Files
+            </h2>
+            <p className="text-slate-400 text-xs">
+              Upload your official logo image files here. Stored locally in your browser. For each variant, upload PNG, SVG, or JPG.
+            </p>
+          </div>
+          <Badge className={`text-xs ${Object.keys(uploadedLogos).length > 0 ? "bg-[#c9a84c]/20 text-[#c9a84c] border-[#c9a84c]/40" : "bg-slate-700/40 text-slate-400 border-slate-600/40"}`}>
+            {Object.keys(uploadedLogos).length}/{LOGO_SLOTS.length} uploaded
+          </Badge>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+          {LOGO_SLOTS.map(slot => {
+            const uploaded = uploadedLogos[slot.id];
+            return (
+              <div key={slot.id} className="bg-[#071018] border border-[#1a3050] rounded-lg overflow-hidden">
+                {/* Preview */}
+                <div className="flex items-center justify-center bg-gradient-to-br from-[#040b14] to-[#071018] min-h-[100px] p-3 relative group">
+                  {uploaded ? (
+                    <>
+                      <img src={uploaded} alt={slot.label} className="max-h-20 max-w-full object-contain" />
+                      <button
+                        onClick={() => removeLogo(slot.id)}
+                        className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-red-900/80 text-red-300 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-800"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center gap-1.5">
+                      <ImageIcon className="w-8 h-8 text-slate-700" />
+                      <span className="text-[10px] text-slate-600">No file uploaded</span>
+                    </div>
+                  )}
+                </div>
+                {/* Info + actions */}
+                <div className="p-2.5">
+                  <p className="text-white text-xs font-medium truncate mb-0.5">{slot.label}</p>
+                  <p className="text-slate-500 text-[10px] truncate mb-2">{slot.desc}</p>
+                  <div className="flex gap-1.5">
+                    <label className="flex-1 cursor-pointer">
+                      <span className="flex items-center justify-center gap-1 w-full text-[10px] py-1 px-2 rounded border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c]/10 transition-colors">
+                        <Upload className="w-2.5 h-2.5" />
+                        {uploaded ? "Replace" : "Upload"}
+                      </span>
+                      <input type="file" accept="image/*,.svg" className="hidden" onChange={handleLogoUpload(slot.id)} />
+                    </label>
+                    {uploaded && (
+                      <button onClick={() => downloadUploadedLogo(slot.id)} className="flex items-center justify-center w-7 rounded border border-[#1a3050] text-slate-400 hover:text-white hover:border-slate-500 transition-colors">
+                        <Download className="w-2.5 h-2.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-slate-600 mt-3">
+          Files are stored in your browser's local storage. To make them permanent, object storage integration is required (coming soon).
         </p>
       </div>
 

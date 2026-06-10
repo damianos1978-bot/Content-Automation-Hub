@@ -16,6 +16,10 @@ import PlanningLeadsPage from "@/pages/planning-leads";
 import CampaignsPage from "@/pages/campaigns";
 import LettersPage from "@/pages/letters";
 import BrandAssetsPage from "@/pages/brand-assets";
+import EstimatorPage from "@/pages/estimator";
+import GoogleDrivePage from "@/pages/google-drive";
+import IntegrationAuthPage from "@/pages/integration-auth";
+import SchedulerSettingsPage from "@/pages/scheduler-settings";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -44,6 +48,10 @@ function Router() {
         <Route path="/campaigns" component={CampaignsPage} />
         <Route path="/letters" component={LettersPage} />
         <Route path="/brand-assets" component={BrandAssetsPage} />
+        <Route path="/estimator" component={EstimatorPage} />
+        <Route path="/google-drive" component={GoogleDrivePage} />
+        <Route path="/integration-auth" component={IntegrationAuthPage} />
+        <Route path="/scheduler" component={SchedulerSettingsPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

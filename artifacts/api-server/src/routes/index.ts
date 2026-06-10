@@ -7,6 +7,7 @@ import contactsRouter from "./contacts";
 import planningLeadsRouter from "./planning-leads";
 import campaignsRouter from "./campaigns";
 import lettersRouter from "./letters";
+import estimatesRouter from "./estimates";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(contactsRouter);
 router.use(planningLeadsRouter);
 router.use(campaignsRouter);
 router.use(lettersRouter);
+router.use(estimatesRouter);
 
 export default router;

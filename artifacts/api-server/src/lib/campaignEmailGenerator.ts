@@ -26,7 +26,7 @@ export function generateArchitectOutreachEmail(
 
 I hope this email finds you well.
 
-My name is from D-Core Construction Ltd — a construction company based in West London. We carry out residential and commercial construction works across ${COMPANY.areas}.
+I'm reaching out from D-Core Construction Ltd — a construction company based in West London. We carry out residential and commercial construction works across ${COMPANY.areas}.
 
 Our services include:
 - House extensions and loft conversions

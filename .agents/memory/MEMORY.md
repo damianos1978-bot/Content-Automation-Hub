@@ -1,1 +1,4 @@
 - [react-icons/si v5 LinkedIn](react-icons-si-v5.md) — SiLinkedin does not exist in v5; use Linkedin from lucide-react instead
+- [DB lib rebuild pattern](db-lib-rebuild.md) — after adding new schema exports, must run `pnpm run typecheck:libs` before leaf artifact typechecks see the new exports
+- [Estimates guide-price formula](estimates-guide-price.md) — guide price low=90%, high=115% of totalExVat, rounded to nearest £500
+- [Integration auth localStorage keys](integration-auth-state.md) — global settings: `dcore_global_settings`; per-integration: `dcore_integration_states`; scheduler: `dcore_scheduler_config`; uploaded logos: `dcore_uploaded_logos`
