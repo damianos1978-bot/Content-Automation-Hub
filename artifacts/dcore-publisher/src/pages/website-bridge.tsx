@@ -19,6 +19,7 @@ const WEBSITE_DEFAULT = "https://dcoreconstruction.co.uk";
 
 const CMS_TYPES = [
   { value: "unknown", label: "Not sure yet" },
+  { value: "123reg", label: "123 Reg Website Builder" },
   { value: "wordpress", label: "WordPress" },
   { value: "wix", label: "Wix" },
   { value: "squarespace", label: "Squarespace" },
@@ -184,10 +185,14 @@ const DEFAULT_CONFIG: BridgeConfig = {
 export default function WebsiteBridgePage() {
   const { toast } = useToast();
   const [config, setConfig] = useState<BridgeConfig>(() => {
-    try { return { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem("dcore_website_bridge") ?? "{}") }; }
-    catch { return DEFAULT_CONFIG; }
+    try {
+      const stored: BridgeConfig = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem("dcore_website_bridge") ?? "{}") };
+      if (stored.cmsType === "unknown") stored.cmsType = "123reg";
+      return stored;
+    } catch { return { ...DEFAULT_CONFIG, cmsType: "123reg" }; }
   });
   const [copied, setCopied] = useState(false);
+  const [copiedReg, setCopiedReg] = useState<string | null>(null);
 
   const save = (patch: Partial<BridgeConfig>) => {
     const next = { ...config, ...patch };
@@ -216,6 +221,13 @@ export default function WebsiteBridgePage() {
     toast({ title: "Instructions copied", description: "Paste directly to the website project agent." });
   };
 
+  const copyRegSnippet = (key: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedReg(key);
+    setTimeout(() => setCopiedReg(null), 2000);
+    toast({ title: "Copied to clipboard" });
+  };
+
   const liveCount = CONNECTION_POINTS.filter(p =>
     config.connectionStatuses[p.id] === "live"
   ).length;
@@ -230,15 +242,28 @@ export default function WebsiteBridgePage() {
         </p>
       </div>
 
-      {/* Two-system alert */}
-      <div className="flex items-start gap-3 bg-amber-900/20 border border-amber-700/40 rounded-xl p-4">
-        <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm text-amber-300 font-semibold mb-1">These are two separate systems</p>
-          <p className="text-xs text-amber-400">
-            The public website (<strong>dcoreconstruction.co.uk</strong>) and this Auto Publisher (<strong>content-automation-hub.replit.app</strong>) are currently not connected.
-            This page guides you through adding safe connection points — no rebuilding required.
-          </p>
+      {/* Status summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="flex items-center gap-2 bg-green-900/20 border border-green-700/30 rounded-lg px-3 py-2.5">
+          <Check className="w-4 h-4 text-green-400 shrink-0" />
+          <div>
+            <p className="text-xs text-green-400 font-semibold">Website Known</p>
+            <p className="text-[10px] text-green-600">dcoreconstruction.co.uk</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 bg-green-900/20 border border-green-700/30 rounded-lg px-3 py-2.5">
+          <Check className="w-4 h-4 text-green-400 shrink-0" />
+          <div>
+            <p className="text-xs text-green-400 font-semibold">Platform Known</p>
+            <p className="text-[10px] text-green-600">123 Reg website builder</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 bg-amber-900/20 border border-amber-700/30 rounded-lg px-3 py-2.5">
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+          <div>
+            <p className="text-xs text-amber-300 font-semibold">Access Needed</p>
+            <p className="text-[10px] text-amber-600">123 Reg login to edit pages</p>
+          </div>
         </div>
       </div>
 
@@ -281,6 +306,123 @@ export default function WebsiteBridgePage() {
           </div>
         </div>
       </div>
+
+      {/* 123 Reg Website Bridge */}
+      <Card className="bg-[#0f1f3d] border-[#c9a84c]/30">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[#c9a84c]" />
+              123 Reg Website Bridge
+            </CardTitle>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge className="text-[10px] bg-green-900/40 text-green-400 border-green-700/40">Platform Identified ✓</Badge>
+              <Badge className="text-[10px] bg-amber-900/40 text-amber-300 border-amber-700/40">Editor Access Needed</Badge>
+            </div>
+          </div>
+          <p className="text-xs text-slate-400">
+            dcoreconstruction.co.uk · 123 Reg website builder · Connection via links and embeds only —
+            123 Reg builder does not support webhooks or API connections.
+          </p>
+        </CardHeader>
+        <CardContent className="pt-0 space-y-4">
+
+          {/* Two connection options */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            {/* Option A: Button link */}
+            <div className="bg-[#0a1628] rounded-lg p-3 border border-[#1e293b] space-y-3">
+              <p className="text-xs text-white font-semibold flex items-center gap-2">
+                <Calculator className="w-3 h-3 text-[#c9a84c]" /> Option A — Estimate Button Link
+              </p>
+              <p className="text-[10px] text-slate-400">Add a button on your homepage, services, and contact pages that sends visitors to the estimator.</p>
+
+              <div>
+                <p className="text-[10px] text-slate-500 mb-1.5">Ready-made button labels — click to copy:</p>
+                <div className="flex gap-1 flex-wrap">
+                  {["Get Instant Estimate", "Quote Request", "Request a Quote", "Get a Free Quote"].map(label => (
+                    <button key={label} onClick={() => copyRegSnippet(`label_${label}`, label)}
+                      className="text-[10px] px-2 py-0.5 rounded bg-[#0f1f3d] border border-[#1e293b] text-slate-300 hover:border-[#c9a84c]/40 hover:text-white transition-colors">
+                      {copiedReg === `label_${label}` ? "Copied ✓" : label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] text-slate-500 mb-1">Button URL — copy and paste into 123 Reg button settings:</p>
+                <div className="flex items-center gap-2 bg-[#071018] rounded px-2 py-1.5">
+                  <code className="text-[10px] text-[#c9a84c] flex-1 break-all">{PUBLISHER_URL}/estimator</code>
+                  <button onClick={() => copyRegSnippet("estimator_url", `${PUBLISHER_URL}/estimator`)}
+                    className="shrink-0 text-slate-500 hover:text-slate-200 transition-colors">
+                    {copiedReg === "estimator_url" ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
+              </div>
+
+              <button onClick={() => copyRegSnippet("btn_html", `<a href="${PUBLISHER_URL}/estimator" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#f97316;color:#ffffff;padding:12px 24px;border-radius:6px;font-weight:bold;text-decoration:none;font-size:15px;">Get Instant Estimate</a>`)}
+                className="w-full flex items-center justify-center gap-1.5 text-[10px] py-1.5 rounded border border-[#c9a84c]/30 text-[#c9a84c] hover:bg-[#c9a84c]/10 transition-colors">
+                {copiedReg === "btn_html" ? <><Check className="w-3 h-3" /> HTML copied!</> : <><Copy className="w-3 h-3" /> Copy Button HTML (for HTML widget)</>}
+              </button>
+            </div>
+
+            {/* Option B: Iframe embed */}
+            <div className="bg-[#0a1628] rounded-lg p-3 border border-[#1e293b] space-y-3">
+              <p className="text-xs text-white font-semibold flex items-center gap-2">
+                <Globe className="w-3 h-3 text-[#c9a84c]" /> Option B — Embedded Estimator (iFrame)
+              </p>
+              <p className="text-[10px] text-slate-400">Embed the full estimator form inside a website page — visitors complete it without leaving the site.</p>
+              <div className="bg-[#071018] rounded px-2 py-2">
+                <code className="text-[10px] text-slate-300 block leading-relaxed">{`<iframe\n  src="${PUBLISHER_URL}/estimator"\n  width="100%" height="700"\n  style="border:none;border-radius:8px;"\n  title="D-Core Instant Estimate">\n</iframe>`}</code>
+              </div>
+              <button onClick={() => copyRegSnippet("iframe_html", `<iframe src="${PUBLISHER_URL}/estimator" width="100%" height="700" style="border:none;border-radius:8px;" title="D-Core Instant Estimate"></iframe>`)}
+                className="w-full flex items-center justify-center gap-1.5 text-[10px] py-1.5 rounded border border-[#c9a84c]/30 text-[#c9a84c] hover:bg-[#c9a84c]/10 transition-colors">
+                {copiedReg === "iframe_html" ? <><Check className="w-3 h-3" /> HTML copied!</> : <><Copy className="w-3 h-3" /> Copy iFrame HTML</>}
+              </button>
+              <p className="text-[10px] text-slate-500">Best used on a dedicated "Get a Quote" page. Add via 123 Reg → HTML widget.</p>
+            </div>
+          </div>
+
+          {/* 123 Reg step-by-step */}
+          <div className="bg-[#0a1628] rounded-lg p-4 border border-[#1e293b]">
+            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold mb-3">Steps in 123 Reg Website Builder</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+              {[
+                "Log into 123 Reg → Manage → Website Builder",
+                "Click 'Edit Website' to open the page editor",
+                "Select the page to edit: Home, Services, or Contact",
+                "Click '+' to add an element → choose 'Button' or 'HTML'",
+                "For Button: set text to 'Get Instant Estimate', paste the URL above",
+                "For HTML widget: paste the copied HTML or iFrame code above",
+                "Save the page, then click 'Publish' to make it live",
+                "Tick 'Add Estimate Button' as done in the checklist below",
+              ].map((step, i) => (
+                <div key={i} className="flex items-start gap-2 text-xs text-slate-400">
+                  <span className="w-4 h-4 rounded-full bg-[#0f1f3d] border border-[#1e293b] flex items-center justify-center text-[9px] text-slate-500 shrink-0 mt-0.5 font-bold">{i + 1}</span>
+                  <span>{step}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Limitation note + login */}
+          <div className="flex items-start justify-between flex-wrap gap-3">
+            <div className="bg-blue-900/20 border border-blue-700/30 rounded-lg p-3 flex-1 min-w-0">
+              <p className="text-[10px] text-blue-300 font-semibold mb-1">123 Reg limitation — no webhook/API</p>
+              <p className="text-[10px] text-blue-300">
+                The 123 Reg website builder does not support webhooks or API keys. Lead form enquiries cannot auto-forward to the CRM —
+                copy leads from 123 Reg email notifications into Contacts manually until the site moves to a platform with API access.
+              </p>
+            </div>
+            <a href="https://www.123-reg.co.uk/control-panel/" target="_blank" rel="noopener noreferrer" className="shrink-0">
+              <Button size="sm" variant="outline" className="border-[#1e293b] text-slate-300 hover:text-white text-xs">
+                <ExternalLink className="w-3 h-3 mr-1.5" /> Open 123 Reg
+              </Button>
+            </a>
+          </div>
+
+        </CardContent>
+      </Card>
 
       {/* Main tabs */}
       <Tabs defaultValue="setup">

@@ -75,7 +75,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <DcoreLogo variant="compact" className="w-full cursor-pointer" />
         </Link>
         <p className="text-center text-[9px] text-[#c9a84c] font-semibold uppercase tracking-[0.25em] mt-2 opacity-70">
-          Auto Publisher
+          Command Centre
         </p>
       </div>
 

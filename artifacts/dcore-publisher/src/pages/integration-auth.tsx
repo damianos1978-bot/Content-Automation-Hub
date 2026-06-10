@@ -364,6 +364,7 @@ function SmtpQuickSetup({ smtpState, onUpdateState }: {
 }) {
   const [activeProvider, setActiveProvider] = useState("gmail");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copiedBlock, setCopiedBlock] = useState(false);
   const { toast } = useToast();
 
   const provider = SMTP_PROVIDERS.find(p => p.id === activeProvider)!;
@@ -375,6 +376,14 @@ function SmtpQuickSetup({ smtpState, onUpdateState }: {
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 1500);
     toast({ title: `${key} copied` });
+  };
+
+  const copyEnvBlock = () => {
+    const block = provider.values.map(v => `${v.key}=${v.value}`).join("\n");
+    navigator.clipboard.writeText(`# Replit Secrets — ${provider.label}\n${block}`);
+    setCopiedBlock(true);
+    setTimeout(() => setCopiedBlock(false), 2000);
+    toast({ title: "Secrets template copied", description: "Paste each line into Replit Secrets and replace placeholders with real values." });
   };
 
   return (
@@ -441,6 +450,18 @@ function SmtpQuickSetup({ smtpState, onUpdateState }: {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Copy all as secrets template */}
+        <div className="flex items-center justify-between gap-3 bg-[#071018] border border-[#1e293b] rounded-lg px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="text-xs text-white font-medium">Copy all 4 values as a secrets template</p>
+            <p className="text-[10px] text-slate-500 mt-0.5">Paste into Replit Secrets — replace the bracketed placeholders with real values</p>
+          </div>
+          <button onClick={copyEnvBlock}
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c]/10 transition-colors shrink-0">
+            {copiedBlock ? <><Check className="w-3 h-3" /> Copied!</> : <><Copy className="w-3 h-3" /> Copy Template</>}
+          </button>
         </div>
 
         {/* Setup steps */}

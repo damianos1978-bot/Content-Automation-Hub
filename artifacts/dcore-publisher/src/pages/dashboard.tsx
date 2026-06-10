@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useGetDashboardStats } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Globe, AlertCircle, Check, ArrowRight, ChevronRight,
   Cloud, Mail, Share2, Calculator, Palette, Zap,
-  FolderKanban,
+  FolderKanban, RefreshCw, Lock, ExternalLink,
 } from "lucide-react";
 
 type SysStatus = "connected" | "partial" | "not_connected" | "operational" | "not_configured";
@@ -28,26 +28,44 @@ const PRIORITY_LABEL: Record<string, string> = {
   high: "text-red-400", medium: "text-amber-400", low: "text-slate-500",
 };
 
+const SOCIAL_IDS = ["facebook", "instagram", "linkedin", "pinterest", "youtube"];
+
 function readSystemStatus() {
   try {
-    const bridge    = JSON.parse(localStorage.getItem("dcore_website_bridge")       ?? "{}");
-    const drive     = JSON.parse(localStorage.getItem("dcore_gdrive_config")        ?? "{}");
-    const intStates = JSON.parse(localStorage.getItem("dcore_integration_states")   ?? "{}");
-    const logos     = JSON.parse(localStorage.getItem("dcore_uploaded_logos")       ?? "{}");
-    const masterLogo = localStorage.getItem("dcore_master_logo");
-    const liveConnections = Object.values(bridge.connectionStatuses ?? {}).filter(s => s === "live").length;
-    return { bridge, drive, intStates, logos, masterLogo, liveConnections };
+    const bridge           = JSON.parse(localStorage.getItem("dcore_website_bridge")       ?? "{}");
+    const drive            = JSON.parse(localStorage.getItem("dcore_gdrive_config")        ?? "{}");
+    const intStates        = JSON.parse(localStorage.getItem("dcore_integration_states")   ?? "{}");
+    const logos            = JSON.parse(localStorage.getItem("dcore_uploaded_logos")       ?? "{}");
+    const masterLogo       = localStorage.getItem("dcore_master_logo");
+    const masterLogoSupplied = localStorage.getItem("dcore_master_logo_supplied") === "true";
+    const liveConnections  = Object.values(bridge.connectionStatuses ?? {}).filter(s => s === "live").length;
+    return { bridge, drive, intStates, logos, masterLogo, masterLogoSupplied, liveConnections };
   } catch {
-    return { bridge: {}, drive: {}, intStates: {}, logos: {}, masterLogo: null, liveConnections: 0 };
+    return { bridge: {}, drive: {}, intStates: {}, logos: {}, masterLogo: null, masterLogoSupplied: false, liveConnections: 0 };
   }
 }
 
 const WIZARD_STEPS = [
-  { id: "identify_cms",         label: "Identify website CMS / hosting",         desc: "WordPress, Wix, Squarespace, or custom?" },
-  { id: "add_estimate_button",  label: "Add 'Get Instant Estimate' button",       desc: "Links website visitors → Auto Publisher" },
-  { id: "connect_lead_forms",   label: "Connect lead forms → CRM",               desc: "Website enquiries auto-create CRM contacts" },
-  { id: "connect_blog",         label: "Connect blog / CMS publishing",          desc: "Auto Publisher pushes drafts to website" },
-  { id: "connect_drive",        label: "Link shared Google Drive folder",        desc: "Shared media between website and Auto Publisher" },
+  { id: "identify_cms",        label: "Identify website CMS / hosting",        desc: "Platform known: 123 Reg website builder" },
+  { id: "add_estimate_button", label: "Add 'Get Instant Estimate' button",      desc: "Link visitors → Auto Publisher estimator" },
+  { id: "connect_lead_forms",  label: "Connect lead forms → CRM",              desc: "Website enquiries auto-create CRM contacts" },
+  { id: "connect_blog",        label: "Connect blog / CMS publishing",         desc: "Auto Publisher pushes drafts to website" },
+  { id: "connect_drive",       label: "Link shared Google Drive folder",       desc: "Shared media between website and Auto Publisher" },
+];
+
+const KNOWN_FACTS = [
+  { label: "Website",           value: "https://dcoreconstruction.co.uk", status: "known" as const },
+  { label: "Platform",          value: "123 Reg website builder",          status: "known" as const },
+  { label: "Google Drive",      value: "D-Core Content folder URL on file", status: "known" as const },
+  { label: "Auto Publisher URL",value: "content-automation-hub.replit.app",status: "known" as const },
+];
+
+const EXTERNAL_REQUIRED = [
+  { label: "SMTP password",          desc: "Gmail App Password or Brevo key — 10 min setup" },
+  { label: "Google Drive OAuth",     desc: "Google Cloud project with OAuth 2.0 credentials" },
+  { label: "Website editor access",  desc: "123 Reg login to add buttons to website pages" },
+  { label: "Social media tokens",    desc: "Facebook, Instagram, LinkedIn, Pinterest API keys" },
+  { label: "Google Business Profile",desc: "GBP posting requires verified account connection" },
 ];
 
 export default function Dashboard() {
@@ -55,7 +73,18 @@ export default function Dashboard() {
     query: { queryKey: ["dashboardStats"], enabled: true },
   });
 
-  const [sys] = useState(readSystemStatus);
+  const [sys, setSys] = useState(readSystemStatus);
+  const [refreshedAt, setRefreshedAt] = useState(() => new Date());
+
+  const refresh = useCallback(() => {
+    setSys(readSystemStatus());
+    setRefreshedAt(new Date());
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refresh]);
 
   const driveStatus: SysStatus =
     sys.drive.oauthStatus === "authorized" && sys.drive.lastTestResult === "pass" ? "connected"
@@ -67,9 +96,11 @@ export default function Dashboard() {
     : sys.intStates.smtp_gmail?.status === "pending" ? "partial"
     : "not_connected";
 
+  const socialConnectedCount = SOCIAL_IDS.filter(id => sys.intStates[id]?.status === "connected").length;
   const socialStatus: SysStatus =
-    ["facebook","instagram","linkedin","pinterest","youtube"].some(id => sys.intStates[id]?.status === "connected")
-      ? "partial" : "not_connected";
+    socialConnectedCount === SOCIAL_IDS.length ? "connected"
+    : socialConnectedCount > 0 ? "partial"
+    : "not_connected";
 
   const gbpStatus: SysStatus =
     sys.intStates.google_business?.status === "connected" ? "connected" : "not_connected";
@@ -80,17 +111,18 @@ export default function Dashboard() {
     : "not_connected";
 
   const brandingStatus: SysStatus =
-    sys.masterLogo || Object.keys(sys.logos).length > 0 ? "connected" : "not_configured";
+    sys.masterLogo || sys.masterLogoSupplied || Object.keys(sys.logos).length > 0
+      ? "connected" : "not_configured";
 
-  const SYSTEMS: { id: string; label: string; desc: string; status: SysStatus; href: string; Icon: React.ElementType }[] = [
-    { id: "publisher",  label: "Auto Publisher",      desc: "Content pipeline",              status: "operational",  href: "/upload",          Icon: Zap },
-    { id: "website",    label: "D-Core Website",      desc: "dcoreconstruction.co.uk",       status: websiteStatus,  href: "/website-bridge",  Icon: Globe },
-    { id: "estimator",  label: "Estimator",           desc: "Quotes & cost breakdowns",      status: "operational",  href: "/estimator",       Icon: Calculator },
-    { id: "drive",      label: "Google Drive",        desc: "Photo import pipeline",         status: driveStatus,    href: "/google-drive",    Icon: Cloud },
-    { id: "email",      label: "Email / SMTP",        desc: "Campaigns & outreach",          status: emailStatus,    href: "/integration-auth",Icon: Mail },
-    { id: "social",     label: "Social Media",        desc: "FB · IG · LinkedIn · Pinterest",status: socialStatus,   href: "/integration-auth",Icon: Share2 },
-    { id: "gbp",        label: "Google Business",     desc: "GBP posts & reviews",           status: gbpStatus,      href: "/integration-auth",Icon: Globe },
-    { id: "branding",   label: "Brand Assets",        desc: "Logo & colour palette",         status: brandingStatus, href: "/brand-assets",    Icon: Palette },
+  const SYSTEMS: { id: string; label: string; desc: string; status: SysStatus; href: string }[] = [
+    { id: "publisher",  label: "Auto Publisher",       desc: "Content pipeline",               status: "operational",  href: "/upload" },
+    { id: "website",    label: "D-Core Website",       desc: "dcoreconstruction.co.uk",        status: websiteStatus,  href: "/website-bridge" },
+    { id: "estimator",  label: "Estimator",            desc: "Quotes & cost breakdowns",       status: "operational",  href: "/estimator" },
+    { id: "drive",      label: "Google Drive",         desc: "Photo import pipeline",          status: driveStatus,    href: "/google-drive" },
+    { id: "email",      label: "Email / SMTP",         desc: "Campaigns & outreach",           status: emailStatus,    href: "/integration-auth" },
+    { id: "social",     label: "Social Media",         desc: "FB · IG · LinkedIn · Pinterest", status: socialStatus,   href: "/integration-auth" },
+    { id: "gbp",        label: "Google Business",      desc: "GBP posts & reviews",            status: gbpStatus,      href: "/integration-auth" },
+    { id: "branding",   label: "Brand Assets",         desc: "Logo & colour palette",          status: brandingStatus, href: "/brand-assets" },
   ];
 
   const activeCount = SYSTEMS.filter(s => s.status === "connected" || s.status === "operational").length;
@@ -99,17 +131,17 @@ export default function Dashboard() {
   const nextActions: { priority: Priority; label: string; action: string; href: string }[] = [];
 
   if (emailStatus !== "connected")
-    nextActions.push({ priority: "high", label: "Configure email sending (SMTP)", action: "Gmail App Password, Brevo, or Mailgun — takes 10 min", href: "/integration-auth" });
+    nextActions.push({ priority: "high",   label: "Configure email sending (SMTP)",          action: "Gmail App Password, Brevo, or Mailgun — takes 10 min",   href: "/integration-auth" });
   if (websiteStatus === "not_connected")
-    nextActions.push({ priority: "high", label: "Connect website to Auto Publisher", action: "Add Estimate button to dcoreconstruction.co.uk", href: "/website-bridge" });
+    nextActions.push({ priority: "high",   label: "Add Estimate button to website",          action: "Log into 123 Reg editor → add button → link to estimator",href: "/website-bridge" });
   if (driveStatus === "not_connected")
-    nextActions.push({ priority: "medium", label: "Connect Google Drive", action: "Add OAuth credentials to Replit Secrets", href: "/google-drive" });
+    nextActions.push({ priority: "medium", label: "Connect Google Drive",                    action: "Add OAuth credentials to Replit Secrets",                 href: "/google-drive" });
   if (brandingStatus === "not_configured")
-    nextActions.push({ priority: "medium", label: "Upload company logo", action: "One file upload — used for all formats automatically", href: "/brand-assets" });
+    nextActions.push({ priority: "medium", label: "Upload master logo",                      action: "One file upload — auto-fills all formats",                href: "/brand-assets" });
   if (gbpStatus === "not_connected")
-    nextActions.push({ priority: "medium", label: "Connect Google Business Profile", action: "Most important social channel for construction", href: "/integration-auth" });
+    nextActions.push({ priority: "medium", label: "Connect Google Business Profile",         action: "Most important social channel for construction",           href: "/integration-auth" });
   if (socialStatus === "not_connected")
-    nextActions.push({ priority: "low", label: "Connect social media accounts", action: "Facebook, Instagram, LinkedIn, Pinterest tokens", href: "/integration-auth" });
+    nextActions.push({ priority: "low",    label: "Connect social media accounts",           action: "Facebook, Instagram, LinkedIn, Pinterest tokens",          href: "/integration-auth" });
 
   const wizardDone = WIZARD_STEPS.filter(s => sys.bridge.checklist?.[s.id]).length;
 
@@ -117,6 +149,8 @@ export default function Dashboard() {
     totalProjects: 0, pendingReview: 0, thisWeekPosted: 0,
     byStatus: { scheduled: 0 }, recentActivity: [],
   };
+
+  const refreshedLabel = refreshedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -138,7 +172,13 @@ export default function Dashboard() {
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">System Health</h2>
-          <span className="text-xs text-slate-600">{activeCount}/{SYSTEMS.length} systems active</span>
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] text-slate-600">Updated {refreshedLabel}</span>
+            <button onClick={refresh} className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-300 transition-colors">
+              <RefreshCw className="w-3 h-3" /> Refresh
+            </button>
+            <span className="text-xs text-slate-600">{activeCount}/{SYSTEMS.length} active</span>
+          </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {SYSTEMS.map(s => {
@@ -214,7 +254,7 @@ export default function Dashboard() {
               </CardTitle>
               <span className="text-xs text-slate-500">{wizardDone}/{WIZARD_STEPS.length} done</span>
             </div>
-            <p className="text-[10px] text-slate-500">Connect dcoreconstruction.co.uk — step by step</p>
+            <p className="text-[10px] text-slate-500">dcoreconstruction.co.uk · 123 Reg — step by step</p>
           </CardHeader>
           <CardContent className="pt-0 space-y-2">
             {WIZARD_STEPS.map((step, i) => {
@@ -233,7 +273,7 @@ export default function Dashboard() {
             })}
             <Link href="/website-bridge">
               <Button className="w-full mt-1 bg-[#c9a84c] hover:bg-[#a07830] text-[#071018] font-bold text-xs h-8">
-                Open Website Bridge <ArrowRight className="w-3 h-3 ml-1.5" />
+                Open 123 Reg Website Bridge <ArrowRight className="w-3 h-3 ml-1.5" />
               </Button>
             </Link>
           </CardContent>
@@ -250,10 +290,10 @@ export default function Dashboard() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "Total Projects", value: displayStats.totalProjects,            color: "text-[#f97316]", href: "/projects" },
-              { label: "Pending Review", value: displayStats.pendingReview,            color: "text-amber-400",  href: "/status-board" },
-              { label: "Scheduled",      value: displayStats.byStatus?.scheduled ?? 0, color: "text-purple-400", href: "/calendar" },
-              { label: "Posted This Week",value: displayStats.thisWeekPosted,          color: "text-green-400",  href: "/projects" },
+              { label: "Total Projects",  value: displayStats.totalProjects,              color: "text-[#f97316]", href: "/projects" },
+              { label: "Pending Review",  value: displayStats.pendingReview,              color: "text-amber-400",  href: "/status-board" },
+              { label: "Scheduled",       value: displayStats.byStatus?.scheduled ?? 0,   color: "text-purple-400", href: "/calendar" },
+              { label: "Posted This Week",value: displayStats.thisWeekPosted,             color: "text-green-400",  href: "/projects" },
             ].map(s => (
               <Link key={s.label} href={s.href}>
                 <div className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-4 hover:border-[#f97316]/30 transition-colors cursor-pointer">
@@ -264,6 +304,73 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* What is Known + Still Requires */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        {/* What is Known */}
+        <Card className="bg-[#0f1f3d] border-[#1e293b]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Check className="w-4 h-4 text-green-400" />
+              What Is Already Known
+            </CardTitle>
+            <p className="text-[10px] text-slate-500">These facts are pre-configured — no input needed</p>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-2">
+            {KNOWN_FACTS.map(f => (
+              <div key={f.label} className="flex items-center gap-3 bg-green-900/10 border border-green-700/20 rounded-lg px-3 py-2">
+                <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <span className="text-xs text-slate-400 font-medium">{f.label}: </span>
+                  <span className="text-xs text-white">{f.value}</span>
+                </div>
+              </div>
+            ))}
+            <div className="flex items-center gap-3 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+              <div className={`w-3.5 h-3.5 rounded-full shrink-0 flex items-center justify-center ${brandingStatus === "connected" ? "" : ""}`}>
+                {brandingStatus === "connected"
+                  ? <Check className="w-3.5 h-3.5 text-green-400" />
+                  : <div className="w-2 h-2 rounded-full bg-amber-400" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-xs text-slate-400 font-medium">Master Logo: </span>
+                <span className={`text-xs ${brandingStatus === "connected" ? "text-green-400" : "text-amber-300"}`}>
+                  {brandingStatus === "connected" ? "Supplied ✓ — ready to apply" : "Upload in Brand Assets"}
+                </span>
+              </div>
+              <Link href="/brand-assets">
+                <span className="text-[10px] text-[#c9a84c] hover:underline">→</span>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Still Requires External Access */}
+        <Card className="bg-[#0f1f3d] border-[#1e293b]">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Lock className="w-4 h-4 text-amber-400" />
+              Still Requires External Access
+            </CardTitle>
+            <p className="text-[10px] text-slate-500">These require credentials or external logins</p>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-2">
+            {EXTERNAL_REQUIRED.map(e => (
+              <div key={e.label} className="flex items-start gap-3 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 mt-1.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-white font-medium">{e.label}</p>
+                  <p className="text-[10px] text-slate-500">{e.desc}</p>
+                </div>
+              </div>
+            ))}
+            <p className="text-[10px] text-slate-600 pt-1">
+              No API calls are made without real credentials. Everything marked above requires manual setup.
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Recent Projects */}
@@ -299,11 +406,12 @@ export default function Dashboard() {
       {/* Quick links bar */}
       <div className="flex flex-wrap gap-2 pt-1">
         {[
-          { label: "New Project", href: "/upload" },
-          { label: "Contacts & CRM", href: "/contacts" },
-          { label: "Email Campaigns", href: "/campaigns" },
-          { label: "Planning Leads", href: "/planning-leads" },
-          { label: "Status Board", href: "/status-board" },
+          { label: "New Project",      href: "/upload" },
+          { label: "Contacts & CRM",   href: "/contacts" },
+          { label: "Email Campaigns",  href: "/campaigns" },
+          { label: "Planning Leads",   href: "/planning-leads" },
+          { label: "Status Board",     href: "/status-board" },
+          { label: "Website Bridge",   href: "/website-bridge" },
         ].map(l => (
           <Link key={l.href} href={l.href}>
             <Button variant="outline" size="sm" className="border-[#1e293b] text-slate-400 hover:text-white hover:border-[#c9a84c]/40 text-xs">

@@ -187,6 +187,21 @@ export default function BrandAssetsPage() {
     localStorage.getItem("dcore_master_logo")
   );
 
+  const [masterLogoSupplied, setMasterLogoSupplied] = useState<boolean>(() =>
+    localStorage.getItem("dcore_master_logo_supplied") === "true"
+  );
+
+  const markAsSupplied = () => {
+    setMasterLogoSupplied(true);
+    localStorage.setItem("dcore_master_logo_supplied", "true");
+    toast({ title: "Master Logo marked as supplied ✓", description: "Upload the file below to apply it to all formats." });
+  };
+
+  const unmarkSupplied = () => {
+    setMasterLogoSupplied(false);
+    localStorage.removeItem("dcore_master_logo_supplied");
+  };
+
   const handleMasterLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -228,15 +243,15 @@ export default function BrandAssetsPage() {
           <div>
             <h2 className="text-white font-semibold mb-1 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#c9a84c] inline-block" />
-              Master Logo — Upload Once, Used Everywhere
+              Master Logo — One File, All Formats
             </h2>
             <p className="text-slate-400 text-xs max-w-xl">
-              Upload your official logo file here (PNG, SVG, or JPG). The app will automatically use it as the Full Logo, Header Logo, Square Logo, Favicon, and Social Preview.
-              You can still override individual formats below if needed.
+              Upload one logo file and it is applied everywhere automatically: website header, social profiles, emails, favicon, and previews.
+              No need to prepare separate versions — one quality file (PNG or SVG, 800px+) is sufficient.
             </p>
           </div>
-          <Badge className={masterLogo ? "bg-green-900/40 text-green-400 border-green-700/40 text-xs" : "bg-slate-700/40 text-slate-400 border-slate-600/40 text-xs"}>
-            {masterLogo ? "Master Logo Set ✓" : "Not Uploaded"}
+          <Badge className={(masterLogo || masterLogoSupplied) ? "bg-green-900/40 text-green-400 border-green-700/40 text-xs" : "bg-slate-700/40 text-slate-400 border-slate-600/40 text-xs"}>
+            {(masterLogo || masterLogoSupplied) ? "Master Logo Supplied ✓" : "Not Yet Uploaded"}
           </Badge>
         </div>
 
@@ -247,8 +262,8 @@ export default function BrandAssetsPage() {
                 <img src={masterLogo} alt="Master Logo" className="max-h-full max-w-full object-contain" />
               </div>
               <div>
-                <p className="text-sm text-white font-medium mb-0.5">Logo uploaded</p>
-                <p className="text-xs text-slate-400 mb-3">Used automatically for all 5 format variants</p>
+                <p className="text-sm text-white font-medium mb-0.5">Logo uploaded ✓</p>
+                <p className="text-xs text-slate-400 mb-3">Applied to all formats automatically — no separate versions needed</p>
                 <div className="flex gap-2">
                   <label className="cursor-pointer">
                     <span className="flex items-center gap-1 text-xs px-3 py-1.5 rounded border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c]/10 transition-colors">
@@ -262,20 +277,52 @@ export default function BrandAssetsPage() {
                 </div>
               </div>
             </div>
-          ) : (
-            <label className="cursor-pointer flex-1">
-              <div className="flex items-center gap-4 bg-[#071018] border-2 border-dashed border-[#c9a84c]/30 rounded-xl p-6 hover:border-[#c9a84c]/60 transition-colors group">
-                <div className="w-14 h-14 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center shrink-0">
-                  <Upload className="w-6 h-6 text-[#c9a84c]" />
-                </div>
-                <div>
-                  <p className="text-white font-semibold mb-0.5">Click to upload your logo</p>
-                  <p className="text-xs text-slate-400">PNG, SVG, or JPG · Recommended: 800px wide or larger</p>
-                  <p className="text-xs text-[#c9a84c] mt-1">One file → used for all 5 formats automatically</p>
+          ) : masterLogoSupplied ? (
+            <div className="flex items-center gap-4 flex-wrap flex-1 bg-green-900/10 border border-green-700/20 rounded-xl p-4">
+              <div className="w-14 h-14 rounded-xl bg-green-900/30 flex items-center justify-center shrink-0">
+                <Check className="w-6 h-6 text-green-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-green-400 font-semibold mb-0.5">Master Logo Supplied ✓ — Ready to Apply</p>
+                <p className="text-xs text-slate-400 mb-3">Logo is confirmed as supplied. Upload the file below to activate it across all formats.</p>
+                <div className="flex gap-2 flex-wrap">
+                  <label className="cursor-pointer">
+                    <span className="flex items-center gap-1 text-xs px-3 py-1.5 rounded bg-[#c9a84c] text-[#071018] font-bold hover:bg-[#a07830] transition-colors">
+                      <Upload className="w-3 h-3" /> Upload Logo File
+                    </span>
+                    <input type="file" accept="image/*,.svg" className="hidden" onChange={handleMasterLogoUpload} />
+                  </label>
+                  <button onClick={unmarkSupplied} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded border border-slate-700 text-slate-500 hover:text-slate-300 transition-colors">
+                    Unmark
+                  </button>
                 </div>
               </div>
-              <input type="file" accept="image/*,.svg" className="hidden" onChange={handleMasterLogoUpload} />
-            </label>
+            </div>
+          ) : (
+            <div className="flex-1 space-y-3">
+              <label className="cursor-pointer block">
+                <div className="flex items-center gap-4 bg-[#071018] border-2 border-dashed border-[#c9a84c]/30 rounded-xl p-6 hover:border-[#c9a84c]/60 transition-colors">
+                  <div className="w-14 h-14 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center shrink-0">
+                    <Upload className="w-6 h-6 text-[#c9a84c]" />
+                  </div>
+                  <div>
+                    <p className="text-white font-semibold mb-0.5">Click to upload your logo</p>
+                    <p className="text-xs text-slate-400">PNG, SVG, or JPG · 800px wide or larger recommended</p>
+                    <p className="text-xs text-[#c9a84c] mt-1">One file covers all formats — no separate versions needed</p>
+                  </div>
+                </div>
+                <input type="file" accept="image/*,.svg" className="hidden" onChange={handleMasterLogoUpload} />
+              </label>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-px bg-[#1e293b]" />
+                <span className="text-[10px] text-slate-600">or confirm logo exists</span>
+                <div className="flex-1 h-px bg-[#1e293b]" />
+              </div>
+              <button onClick={markAsSupplied}
+                className="w-full flex items-center justify-center gap-2 text-xs py-2 rounded-lg border border-green-700/40 text-green-400 hover:bg-green-900/20 transition-colors">
+                <Check className="w-3 h-3" /> Mark as Supplied — logo exists, upload file later
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -289,9 +336,9 @@ export default function BrandAssetsPage() {
               Override per Variant (Optional)
             </h2>
             <p className="text-slate-400 text-xs">
-              {masterLogo
-                ? "Master logo is set for all slots. Upload here only if a specific variant needs a different file."
-                : "Or upload individual files per variant below. Upload the Master Logo above for the simplest setup."}
+              {(masterLogo || masterLogoSupplied)
+                ? "Master logo covers all slots. Only use this section if one specific size needs a different version — usually not necessary."
+                : "Skip this section — use the Master Logo section above instead. One file is sufficient for all formats."}
             </p>
           </div>
           <Badge className={`text-xs ${Object.keys(uploadedLogos).length > 0 ? "bg-[#c9a84c]/20 text-[#c9a84c] border-[#c9a84c]/40" : "bg-slate-700/40 text-slate-400 border-slate-600/40"}`}>
