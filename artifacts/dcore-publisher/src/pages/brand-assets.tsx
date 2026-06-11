@@ -194,6 +194,23 @@ export default function BrandAssetsPage() {
   useEffect(() => {
     setMasterLogoSupplied(true);
     localStorage.setItem("dcore_master_logo_supplied", "true");
+    try {
+      const existing = JSON.parse(localStorage.getItem("dcore_uploaded_logos") ?? "{}") as Record<string, string>;
+      if (!existing.full) {
+        const toDataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        const autoLogos: Record<string, string> = {
+          full:    toDataUri(fullSvg),
+          compact: toDataUri(compactSvg),
+          square:  toDataUri(squareSvg),
+          favicon: toDataUri(faviconSvg),
+        };
+        setUploadedLogos(autoLogos);
+        localStorage.setItem("dcore_uploaded_logos", JSON.stringify(autoLogos));
+        const masterUri = toDataUri(fullSvg);
+        setMasterLogo(masterUri);
+        localStorage.setItem("dcore_master_logo", masterUri);
+      }
+    } catch { /* ignore */ }
   }, []);
 
   const markAsSupplied = () => {

@@ -24,6 +24,7 @@ import WebsiteBridgePage from "@/pages/website-bridge";
 import EcosystemPage from "@/pages/ecosystem";
 import SetupGuidePage from "@/pages/setup-guide";
 import LeadIntakePage from "@/pages/lead-intake";
+import DeploymentStatusPage from "@/pages/deployment-status";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -60,6 +61,7 @@ function Router() {
         <Route path="/ecosystem" component={EcosystemPage} />
         <Route path="/setup-guide" component={SetupGuidePage} />
         <Route path="/lead-intake" component={LeadIntakePage} />
+        <Route path="/deployment-status" component={DeploymentStatusPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

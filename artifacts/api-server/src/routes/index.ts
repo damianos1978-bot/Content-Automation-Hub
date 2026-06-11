@@ -10,6 +10,7 @@ import lettersRouter from "./letters";
 import estimatesRouter from "./estimates";
 import emailRouter from "./email";
 import gdriveRouter from "./gdrive";
+import schedulerRouter from "./scheduler";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(lettersRouter);
 router.use(estimatesRouter);
 router.use(emailRouter);
 router.use(gdriveRouter);
+router.use(schedulerRouter);
 
 export default router;
