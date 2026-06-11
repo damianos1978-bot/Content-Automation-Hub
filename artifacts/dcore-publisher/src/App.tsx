@@ -25,6 +25,7 @@ import EcosystemPage from "@/pages/ecosystem";
 import SetupGuidePage from "@/pages/setup-guide";
 import LeadIntakePage from "@/pages/lead-intake";
 import DeploymentStatusPage from "@/pages/deployment-status";
+import SmtpSettingsPage from "@/pages/smtp-settings";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -62,6 +63,7 @@ function Router() {
         <Route path="/setup-guide" component={SetupGuidePage} />
         <Route path="/lead-intake" component={LeadIntakePage} />
         <Route path="/deployment-status" component={DeploymentStatusPage} />
+        <Route path="/smtp-settings" component={SmtpSettingsPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

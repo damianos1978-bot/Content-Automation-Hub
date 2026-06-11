@@ -21,6 +21,7 @@ import {
   Layers,
   BookOpen,
   Zap,
+  Mail,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,8 @@ const NAV_GROUPS = [
   {
     label: "Settings",
     items: [
-      { href: "/brand-assets", label: "Brand Assets", icon: Palette },
+      { href: "/brand-assets",    label: "Brand Assets",    icon: Palette },
+      { href: "/smtp-settings",   label: "SMTP Email",      icon: Mail },
     ],
   },
 ];

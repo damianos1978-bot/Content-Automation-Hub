@@ -175,11 +175,11 @@ router.post("/campaigns/:id/send", async (req, res): Promise<void> => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-  const cfg = getSmtpConfig();
+  const cfg = await getSmtpConfig();
   if (!cfg) {
     res.status(400).json({
       ok: false,
-      error: "SMTP not configured. Add SMTP_HOST, SMTP_USER, SMTP_PASS to Replit Secrets.",
+      error: "SMTP not configured. Open Settings → SMTP Email to enter your credentials.",
     });
     return;
   }

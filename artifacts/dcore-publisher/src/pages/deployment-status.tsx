@@ -109,9 +109,9 @@ export default function DeploymentStatusPage() {
       status: api.email === null ? "unchecked" : api.email.configured ? "ok" : "error",
       detail: api.email?.configured
         ? `Connected via ${api.email.host}. Full campaign send, per-email status tracking, test endpoint active.`
-        : "Code complete. Add SMTP_HOST, SMTP_USER, SMTP_PASS to Replit Secrets → email works immediately.",
-      action: api.email?.configured ? undefined : "Add SMTP Secrets",
-      actionHref: "https://docs.replit.com/replit-workspace/workspace-features/secrets",
+        : "Not configured. Open SMTP Email settings to enter your host, username and app password — no Replit Secrets needed.",
+      action: api.email?.configured ? undefined : "Configure SMTP Email →",
+      actionHref: "/smtp-settings",
     },
     {
       id: "gdrive",
