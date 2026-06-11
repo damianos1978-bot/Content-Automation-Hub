@@ -45,8 +45,9 @@ router.get("/contacts", async (req, res): Promise<void> => {
   if (area) contacts = contacts.filter(c => c.area === area);
   if (campaignStatus) contacts = contacts.filter(c => c.campaignStatus === campaignStatus);
   if (relationshipStatus) contacts = contacts.filter(c => c.relationshipStatus === relationshipStatus);
-  const { source } = req.query as Record<string, string>;
+  const { source, limit } = req.query as Record<string, string>;
   if (source) contacts = contacts.filter(c => c.source === source);
+  if (limit) { const n = parseInt(limit, 10); if (!isNaN(n) && n > 0) contacts = contacts.slice(0, n); }
 
   res.json(contacts);
 });

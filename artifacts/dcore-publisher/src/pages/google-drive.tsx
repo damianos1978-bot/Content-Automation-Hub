@@ -380,6 +380,42 @@ export default function GoogleDrivePage() {
         </CardContent>
       </Card>
 
+      {driveFiles.length > 0 && (
+        <Card className="bg-[#0f1f3d] border-[#1e293b]">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <FolderOpen className="w-4 h-4 text-[#c9a84c]" />
+                <p className="text-sm font-semibold text-white">Files in Drive Folder</p>
+                <Badge className="text-[10px] bg-green-900/40 text-green-400 border-green-700/40">
+                  {driveFiles.length} file{driveFiles.length !== 1 ? "s" : ""}
+                </Badge>
+              </div>
+              <Button size="sm" variant="ghost" onClick={() => setDriveFiles([])}
+                className="text-slate-500 hover:text-slate-300 h-6 text-xs">Clear</Button>
+            </div>
+            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+              {driveFiles.map(f => (
+                <div key={f.id} className="flex items-center gap-2.5 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+                  <FileText className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span className="text-xs text-slate-300 truncate flex-1">{f.name}</span>
+                  {f.size && (
+                    <span className="text-[10px] text-slate-600 shrink-0">
+                      {Math.round(parseInt(f.size, 10) / 1024)} KB
+                    </span>
+                  )}
+                  {f.modifiedTime && (
+                    <span className="text-[10px] text-slate-600 shrink-0 ml-2">
+                      {new Date(f.modifiedTime).toLocaleDateString("en-GB")}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Tabs */}
       <Tabs defaultValue="modes">
         <TabsList className="w-full bg-[#0f1f3d] border border-[#1e293b] grid grid-cols-4">

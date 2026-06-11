@@ -86,15 +86,31 @@ export default function Dashboard() {
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
+  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean } | null>(null);
+
+  useEffect(() => {
+    const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
+    Promise.all([
+      fetch(`${BASE}/api/email/status`).then(r => r.json() as Promise<{ configured: boolean }>).catch(() => null),
+      fetch(`${BASE}/api/gdrive/status`).then(r => r.json() as Promise<{ authorized: boolean }>).catch(() => null),
+    ]).then(([email, drive]) => {
+      setApiStatus({ email: email?.configured === true, drive: drive?.authorized === true });
+    });
+  }, []);
+
   const driveStatus: SysStatus =
-    sys.drive.oauthStatus === "authorized" && sys.drive.lastTestResult === "pass" ? "connected"
-    : sys.drive.oauthStatus === "in_progress" ? "partial"
-    : "not_connected";
+    apiStatus !== null
+      ? (apiStatus.drive ? "connected" : sys.drive.oauthStatus === "in_progress" ? "partial" : "not_connected")
+      : sys.drive.oauthStatus === "authorized" && sys.drive.lastTestResult === "pass" ? "connected"
+      : sys.drive.oauthStatus === "in_progress" ? "partial"
+      : "not_connected";
 
   const emailStatus: SysStatus =
-    sys.intStates.smtp_gmail?.status === "connected" ? "connected"
-    : sys.intStates.smtp_gmail?.status === "pending" ? "partial"
-    : "not_connected";
+    apiStatus !== null
+      ? (apiStatus.email ? "connected" : "not_connected")
+      : sys.intStates.smtp_gmail?.status === "connected" ? "connected"
+      : sys.intStates.smtp_gmail?.status === "pending" ? "partial"
+      : "not_connected";
 
   const socialConnectedCount = SOCIAL_IDS.filter(id => sys.intStates[id]?.status === "connected").length;
   const socialStatus: SysStatus =
