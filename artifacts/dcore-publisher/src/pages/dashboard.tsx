@@ -135,9 +135,9 @@ export default function Dashboard() {
     { id: "website",    label: "D-Core Website",       desc: "dcoreconstruction.co.uk",        status: websiteStatus,  href: "/website-bridge" },
     { id: "estimator",  label: "Estimator",            desc: "Quotes & cost breakdowns",       status: "operational",  href: "/estimator" },
     { id: "drive",      label: "Google Drive",         desc: "Photo import pipeline",          status: driveStatus,    href: "/google-drive" },
-    { id: "email",      label: "Email / SMTP",         desc: "Campaigns & outreach",           status: emailStatus,    href: "/integration-auth" },
-    { id: "social",     label: "Social Media",         desc: "FB · IG · LinkedIn · Pinterest", status: socialStatus,   href: "/integration-auth" },
-    { id: "gbp",        label: "Google Business",      desc: "GBP posts & reviews",            status: gbpStatus,      href: "/integration-auth" },
+    { id: "email",      label: "Email / SMTP",         desc: "Campaigns & outreach",           status: emailStatus,    href: "/quick-setup" },
+    { id: "social",     label: "Social Media",         desc: "FB · IG · LinkedIn · Pinterest", status: socialStatus,   href: "/deployment-status" },
+    { id: "gbp",        label: "Google Business",      desc: "GBP posts & reviews",            status: gbpStatus,      href: "/deployment-status" },
     { id: "branding",   label: "Brand Assets",         desc: "Logo & colour palette",          status: brandingStatus, href: "/brand-assets" },
   ];
 
@@ -147,17 +147,17 @@ export default function Dashboard() {
   const nextActions: { priority: Priority; label: string; action: string; href: string }[] = [];
 
   if (emailStatus !== "connected")
-    nextActions.push({ priority: "high",   label: "Configure email sending (SMTP)",          action: "Gmail App Password, Brevo, or Mailgun — takes 10 min",   href: "/integration-auth" });
+    nextActions.push({ priority: "high",   label: "Configure email sending (SMTP)",          action: "Open Quick Setup → wklej Gmail App Password — 5 min",      href: "/quick-setup" });
   if (websiteStatus === "not_connected")
-    nextActions.push({ priority: "high",   label: "Add Estimate button to website",          action: "Log into 123 Reg editor → add button → link to estimator",href: "/website-bridge" });
+    nextActions.push({ priority: "high",   label: "Add Estimate button to website",          action: "Log into 123 Reg editor → add button → link to estimator", href: "/website-bridge" });
   if (driveStatus === "not_connected")
-    nextActions.push({ priority: "medium", label: "Connect Google Drive",                    action: "Add OAuth credentials to Replit Secrets",                 href: "/google-drive" });
+    nextActions.push({ priority: "medium", label: "Connect Google Drive",                    action: "Open Quick Setup → wklej Client ID + Client Secret z GCP",  href: "/quick-setup" });
   if (brandingStatus === "not_configured")
-    nextActions.push({ priority: "medium", label: "Upload master logo",                      action: "One file upload — auto-fills all formats",                href: "/brand-assets" });
+    nextActions.push({ priority: "medium", label: "Upload master logo",                      action: "One file upload — auto-fills all formats",                 href: "/brand-assets" });
   if (gbpStatus === "not_connected")
-    nextActions.push({ priority: "medium", label: "Connect Google Business Profile",         action: "Most important social channel for construction",           href: "/integration-auth" });
+    nextActions.push({ priority: "medium", label: "Google Business Profile",                 action: "Wymaga GBP API access + zweryfikowanego konta — brak kodu", href: "/deployment-status" });
   if (socialStatus === "not_connected")
-    nextActions.push({ priority: "low",    label: "Connect social media accounts",           action: "Facebook, Instagram, LinkedIn, Pinterest tokens",          href: "/integration-auth" });
+    nextActions.push({ priority: "low",    label: "Social media publishing",                 action: "Wymaga zatwierdzonych aplikacji na każdej platformie osobno", href: "/deployment-status" });
 
   const wizardDone = WIZARD_STEPS.filter(s => sys.bridge.checklist?.[s.id]).length;
 

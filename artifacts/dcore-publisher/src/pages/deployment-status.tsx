@@ -30,7 +30,7 @@ interface ApiData {
 const GROUP_CONF = {
   operational:      { label: "Operational — no setup needed",     bg: "bg-green-900/10",  border: "border-green-700/20", dot: "bg-green-400" },
   connected:        { label: "Connected — configured & tested",   bg: "bg-green-900/10",  border: "border-green-700/20", dot: "bg-green-400" },
-  needs_secrets:    { label: "Waiting for Replit Secrets",        bg: "bg-amber-900/10",  border: "border-amber-700/20", dot: "bg-amber-400" },
+  needs_secrets:    { label: "Waiting for credentials — enter in Quick Setup", bg: "bg-amber-900/10",  border: "border-amber-700/20", dot: "bg-amber-400" },
   external_blocked: { label: "Blocked — requires external API",   bg: "bg-slate-900/20",  border: "border-slate-700/30", dot: "bg-slate-600" },
 };
 
@@ -109,9 +109,9 @@ export default function DeploymentStatusPage() {
       status: api.email === null ? "unchecked" : api.email.configured ? "ok" : "error",
       detail: api.email?.configured
         ? `Connected via ${api.email.host}. Full campaign send, per-email status tracking, test endpoint active.`
-        : "Not configured. Open SMTP Email settings to enter your host, username and app password — no Replit Secrets needed.",
-      action: api.email?.configured ? undefined : "Configure SMTP Email →",
-      actionHref: "/smtp-settings",
+        : "Not configured. Open Quick Setup → SMTP Email → wklej Gmail App Password. Credentials zapisują się do bazy danych, nie do Replit Secrets.",
+      action: api.email?.configured ? undefined : "Open Quick Setup →",
+      actionHref: "/quick-setup",
     },
     {
       id: "gdrive",
@@ -121,9 +121,9 @@ export default function DeploymentStatusPage() {
       status: api.drive === null ? "unchecked" : api.drive.authorized ? "ok" : "error",
       detail: api.drive?.authorized
         ? "Authorized. Token stored in PostgreSQL. Auto-refresh on expiry. File list visible after Test."
-        : "Code complete. Add GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET to Replit Secrets, register redirect URI in Google Cloud Console.",
-      action: api.drive?.authorized ? undefined : "Add Google Secrets",
-      actionHref: "https://console.cloud.google.com/apis/credentials",
+        : "Kod gotowy. Otwórz Quick Setup → Google Drive → wklej Client ID + Client Secret z Google Cloud Console. Redirect URI do skopiowania jest tam na miejscu.",
+      action: api.drive?.authorized ? undefined : "Open Quick Setup →",
+      actionHref: "/quick-setup",
     },
     {
       id: "social",
@@ -247,18 +247,16 @@ export default function DeploymentStatusPage() {
                 <li>PDF estimates (all 12 project types)</li>
                 <li>Publication scheduler (60s interval)</li>
                 <li>Lead Intake → CRM (website form snippet ready)</li>
-                <li>Email / SMTP code (add 3 secrets to activate)</li>
-                <li>Google Drive OAuth code (add 2 secrets to activate)</li>
+                <li>Email / SMTP — gotowy, czeka na App Password w Quick Setup</li>
+                <li>Google Drive OAuth — gotowy, czeka na Client ID + Secret w Quick Setup</li>
               </ul>
             </div>
             <div>
-              <p className="text-amber-400 font-semibold mb-2">⚡ You need to add secrets</p>
+              <p className="text-amber-400 font-semibold mb-2">⚡ Wymagane dane od użytkownika</p>
               <ul className="space-y-1 text-slate-400">
-                <li><strong className="text-slate-300">SMTP_HOST</strong> — e.g. smtp.gmail.com</li>
-                <li><strong className="text-slate-300">SMTP_USER</strong> — your Gmail address</li>
-                <li><strong className="text-slate-300">SMTP_PASS</strong> — Gmail App Password</li>
-                <li><strong className="text-slate-300">GOOGLE_CLIENT_ID</strong> — from GCP</li>
-                <li><strong className="text-slate-300">GOOGLE_CLIENT_SECRET</strong> — from GCP</li>
+                <li>→ <strong className="text-slate-300">Quick Setup → SMTP Email</strong>: host, email, App Password</li>
+                <li>→ <strong className="text-slate-300">Quick Setup → Google Drive</strong>: Client ID + Client Secret z GCP</li>
+                <li>Wszystko zapisuje się do bazy danych — żadnych Replit Secrets</li>
               </ul>
             </div>
             <div>
