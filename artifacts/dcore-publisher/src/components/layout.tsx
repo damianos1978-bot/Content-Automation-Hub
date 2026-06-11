@@ -22,6 +22,7 @@ import {
   BookOpen,
   Zap,
   Mail,
+  Rocket,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ const NAV_GROUPS = [
   {
     label: "Connections",
     items: [
+      { href: "/quick-setup",      label: "Quick Setup",         icon: Rocket },
       { href: "/ecosystem",        label: "Ecosystem Hub",       icon: Layers },
       { href: "/setup-guide",      label: "Setup Guide",         icon: BookOpen },
       { href: "/integration-auth", label: "Integrations & Auth", icon: ShieldCheck },
