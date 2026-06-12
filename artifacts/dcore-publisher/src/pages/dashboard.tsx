@@ -86,15 +86,22 @@ export default function Dashboard() {
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
-  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean } | null>(null);
+  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean } | null>(null);
 
   useEffect(() => {
     const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
     Promise.all([
       fetch(`${BASE}/api/email/status`).then(r => r.json() as Promise<{ configured: boolean }>).catch(() => null),
       fetch(`${BASE}/api/gdrive/status`).then(r => r.json() as Promise<{ authorized: boolean }>).catch(() => null),
-    ]).then(([email, drive]) => {
-      setApiStatus({ email: email?.configured === true, drive: drive?.authorized === true });
+      fetch(`${BASE}/api/brand-assets`).then(r => r.json() as Promise<{ masterLogo: string | null; masterLogoSupplied: boolean; slots: Record<string, string> }>).catch(() => null),
+    ]).then(([email, drive, brand]) => {
+      const brandingOk = !!(brand?.masterLogo || brand?.masterLogoSupplied || (brand?.slots && Object.keys(brand.slots).length > 0));
+      if (brandingOk && brand) {
+        if (brand.masterLogo) localStorage.setItem("dcore_master_logo", brand.masterLogo);
+        if (brand.masterLogoSupplied) localStorage.setItem("dcore_master_logo_supplied", "true");
+        if (brand.slots && Object.keys(brand.slots).length > 0) localStorage.setItem("dcore_uploaded_logos", JSON.stringify(brand.slots));
+      }
+      setApiStatus({ email: email?.configured === true, drive: drive?.authorized === true, branding: brandingOk });
     });
   }, []);
 
@@ -127,8 +134,10 @@ export default function Dashboard() {
     : "not_connected";
 
   const brandingStatus: SysStatus =
-    sys.masterLogo || sys.masterLogoSupplied || Object.keys(sys.logos).length > 0
-      ? "connected" : "not_configured";
+    apiStatus !== null
+      ? (apiStatus.branding ? "connected" : "not_configured")
+      : sys.masterLogo || sys.masterLogoSupplied || Object.keys(sys.logos).length > 0
+        ? "connected" : "not_configured";
 
   const SYSTEMS: { id: string; label: string; desc: string; status: SysStatus; href: string }[] = [
     { id: "publisher",  label: "Auto Publisher",       desc: "Content pipeline",               status: "operational",  href: "/upload" },
