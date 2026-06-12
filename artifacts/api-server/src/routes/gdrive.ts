@@ -8,6 +8,7 @@ const router: IRouter = Router();
 const SCOPES = [
   "https://www.googleapis.com/auth/drive.readonly",
   "https://www.googleapis.com/auth/drive.metadata.readonly",
+  "https://www.googleapis.com/auth/drive.file",
 ].join(" ");
 
 const GDRIVE_CFG_KEY = "gdrive_oauth_config";
@@ -302,6 +303,73 @@ router.get("/gdrive/test", async (req, res): Promise<void> => {
     authorizedAt: token.authorizedAt ?? null,
     folderId,
   });
+});
+
+async function getValidAccessToken(): Promise<string | null> {
+  const cfg = await getGoogleConfig();
+  if (!cfg) return null;
+  const token = await getStoredToken();
+  if (!token?.access_token) return null;
+  if (token.expiry_date && Date.now() < token.expiry_date - 60_000) return token.access_token;
+  if (!token.refresh_token) return null;
+  const fresh = await refreshAccessToken(cfg, token.refresh_token);
+  if (!fresh) return null;
+  await saveToken({ ...token, access_token: fresh, expiry_date: Date.now() + 3600_000 });
+  return fresh;
+}
+
+export async function uploadTextToDrive(filename: string, content: string): Promise<string | null> {
+  const cfg = await getGoogleConfig();
+  const accessToken = await getValidAccessToken();
+  if (!accessToken) return null;
+
+  const folderId = cfg?.folderId;
+  const metadata: Record<string, unknown> = { name: filename, mimeType: "text/plain" };
+  if (folderId) metadata.parents = [folderId];
+
+  const boundary = "dcore_boundary_" + Date.now();
+  const body = [
+    `--${boundary}`,
+    "Content-Type: application/json; charset=UTF-8",
+    "",
+    JSON.stringify(metadata),
+    `--${boundary}`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "",
+    content,
+    `--${boundary}--`,
+  ].join("\r\n");
+
+  const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Content-Type": `multipart/related; boundary=${boundary}`,
+    },
+    body,
+  });
+  if (!res.ok) return null;
+  const data = await res.json() as { id?: string };
+  return data.id ?? null;
+}
+
+router.post("/gdrive/upload-text", async (req, res): Promise<void> => {
+  const { filename, content } = req.body as { filename?: string; content?: string };
+  if (!filename?.trim() || !content?.trim()) {
+    res.status(400).json({ ok: false, error: "filename and content are required" });
+    return;
+  }
+  const connected = await isConnected();
+  if (!connected) {
+    res.status(400).json({ ok: false, error: "Google Drive not connected. Authorize first." });
+    return;
+  }
+  const fileId = await uploadTextToDrive(filename.trim(), content.trim());
+  if (!fileId) {
+    res.status(500).json({ ok: false, error: "Upload failed. Check Drive authorization." });
+    return;
+  }
+  res.json({ ok: true, fileId });
 });
 
 router.post("/gdrive/folder", async (req, res): Promise<void> => {

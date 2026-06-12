@@ -10,6 +10,7 @@ import {
   ListProjectsQueryParams,
 } from "@workspace/api-zod";
 import { generateContentPack } from "../lib/contentGenerator";
+import { uploadTextToDrive } from "./gdrive";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -136,6 +137,38 @@ router.post("/projects/:id/generate", async (req, res): Promise<void> => {
     .where(eq(projectsTable.id, id));
 
   res.json(pack);
+
+  // Async Drive backup — non-blocking, never fails the request
+  setImmediate(async () => {
+    try {
+      const summary = [
+        `D-Core Content Pack — ${project.title}`,
+        `Type: ${project.projectType}`,
+        `Generated: ${new Date().toISOString()}`,
+        ``,
+        `--- GOOGLE BUSINESS ---`,
+        generated.googleBusiness ?? "",
+        ``,
+        `--- FACEBOOK ---`,
+        generated.facebook ?? "",
+        ``,
+        `--- INSTAGRAM ---`,
+        generated.instagram ?? "",
+        ``,
+        `--- LINKEDIN ---`,
+        generated.linkedin ?? "",
+        ``,
+        `--- BLOG ---`,
+        generated.blogDraft ?? "",
+        ``,
+        `--- SEO ---`,
+        generated.seoTitle ?? "",
+        generated.seoMetaDescription ?? "",
+      ].join("\n");
+      const filename = `content-pack-${project.id}-${project.title.replace(/[^a-z0-9]/gi, "-").toLowerCase()}.txt`;
+      await uploadTextToDrive(filename, summary);
+    } catch { /* silent — Drive backup is best-effort */ }
+  });
 });
 
 router.get("/projects/:id/content", async (req, res): Promise<void> => {

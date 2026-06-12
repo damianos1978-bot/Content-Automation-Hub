@@ -114,6 +114,7 @@ export default function BrandAssetsPage() {
       const next = { ...uploadedLogos, [slotId]: dataUrl };
       setUploadedLogos(next);
       localStorage.setItem("dcore_uploaded_logos", JSON.stringify(next));
+      void saveBrandAssetsToApi({ slots: next });
       toast({ title: `${LOGO_SLOTS.find(s => s.id === slotId)?.label ?? "Logo"} uploaded` });
     };
     reader.readAsDataURL(file);
@@ -124,6 +125,7 @@ export default function BrandAssetsPage() {
     delete next[slotId];
     setUploadedLogos(next);
     localStorage.setItem("dcore_uploaded_logos", JSON.stringify(next));
+    void saveBrandAssetsToApi({ slots: next });
   };
 
   const downloadUploadedLogo = (slotId: string) => {
@@ -191,37 +193,75 @@ export default function BrandAssetsPage() {
     localStorage.getItem("dcore_master_logo_supplied") === "true"
   );
 
-  useEffect(() => {
-    setMasterLogoSupplied(true);
-    localStorage.setItem("dcore_master_logo_supplied", "true");
+  const saveBrandAssetsToApi = async (data: { masterLogo?: string | null; masterLogoSupplied?: boolean; slots?: Record<string, string> }) => {
     try {
-      const existing = JSON.parse(localStorage.getItem("dcore_uploaded_logos") ?? "{}") as Record<string, string>;
-      if (!existing.full) {
-        const toDataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-        const autoLogos: Record<string, string> = {
-          full:    toDataUri(fullSvg),
-          compact: toDataUri(compactSvg),
-          square:  toDataUri(squareSvg),
-          favicon: toDataUri(faviconSvg),
-        };
-        setUploadedLogos(autoLogos);
-        localStorage.setItem("dcore_uploaded_logos", JSON.stringify(autoLogos));
-        const masterUri = toDataUri(fullSvg);
-        setMasterLogo(masterUri);
-        localStorage.setItem("dcore_master_logo", masterUri);
-      }
-    } catch { /* ignore */ }
+      const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
+      await fetch(`${BASE}/api/brand-assets`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+    } catch { /* silent — localStorage is the immediate cache */ }
+  };
+
+  useEffect(() => {
+    // Load from API first (overrides localStorage for persistence across devices)
+    const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
+    fetch(`${BASE}/api/brand-assets`)
+      .then(r => r.json() as Promise<{ masterLogo: string | null; masterLogoSupplied: boolean; slots: Record<string, string> }>)
+      .then(data => {
+        if (data.masterLogo) {
+          setMasterLogo(data.masterLogo);
+          localStorage.setItem("dcore_master_logo", data.masterLogo);
+        }
+        if (data.masterLogoSupplied) {
+          setMasterLogoSupplied(true);
+          localStorage.setItem("dcore_master_logo_supplied", "true");
+        }
+        if (data.slots && Object.keys(data.slots).length > 0) {
+          setUploadedLogos(data.slots);
+          localStorage.setItem("dcore_uploaded_logos", JSON.stringify(data.slots));
+          return; // API had data — skip auto-SVG init
+        }
+        initDefaultSvgs();
+      })
+      .catch(() => initDefaultSvgs());
+
+    function initDefaultSvgs() {
+      setMasterLogoSupplied(true);
+      localStorage.setItem("dcore_master_logo_supplied", "true");
+      try {
+        const existing = JSON.parse(localStorage.getItem("dcore_uploaded_logos") ?? "{}") as Record<string, string>;
+        if (!existing.full) {
+          const toDataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+          const autoLogos: Record<string, string> = {
+            full:    toDataUri(fullSvg),
+            compact: toDataUri(compactSvg),
+            square:  toDataUri(squareSvg),
+            favicon: toDataUri(faviconSvg),
+          };
+          setUploadedLogos(autoLogos);
+          localStorage.setItem("dcore_uploaded_logos", JSON.stringify(autoLogos));
+          const masterUri = toDataUri(fullSvg);
+          setMasterLogo(masterUri);
+          localStorage.setItem("dcore_master_logo", masterUri);
+          void saveBrandAssetsToApi({ masterLogo: masterUri, masterLogoSupplied: true, slots: autoLogos });
+        }
+      } catch { /* ignore */ }
+    }
   }, []);
 
   const markAsSupplied = () => {
     setMasterLogoSupplied(true);
     localStorage.setItem("dcore_master_logo_supplied", "true");
+    void saveBrandAssetsToApi({ masterLogoSupplied: true });
     toast({ title: "Master Logo marked as supplied ✓", description: "Upload the file below to apply it to all formats." });
   };
 
   const unmarkSupplied = () => {
     setMasterLogoSupplied(false);
     localStorage.removeItem("dcore_master_logo_supplied");
+    void saveBrandAssetsToApi({ masterLogoSupplied: false });
   };
 
   const handleMasterLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -236,6 +276,7 @@ export default function BrandAssetsPage() {
       LOGO_SLOTS.forEach(s => { allSlots[s.id] = dataUrl; });
       setUploadedLogos(allSlots);
       localStorage.setItem("dcore_uploaded_logos", JSON.stringify(allSlots));
+      void saveBrandAssetsToApi({ masterLogo: dataUrl, masterLogoSupplied: true, slots: allSlots });
       toast({ title: "Master logo uploaded", description: "Used for all 5 variants automatically. Override individual slots below if needed." });
     };
     reader.readAsDataURL(file);
@@ -246,6 +287,7 @@ export default function BrandAssetsPage() {
     localStorage.removeItem("dcore_master_logo");
     setUploadedLogos({});
     localStorage.setItem("dcore_uploaded_logos", "{}");
+    void saveBrandAssetsToApi({ masterLogo: null, slots: {} });
     toast({ title: "Master logo removed" });
   };
 

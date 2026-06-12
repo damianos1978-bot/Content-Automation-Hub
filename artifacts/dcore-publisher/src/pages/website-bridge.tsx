@@ -208,10 +208,40 @@ export default function WebsiteBridgePage() {
     save({ checklist: { ...config.checklist, [id]: !config.checklist[id] } });
   };
 
-  const handleTestConnection = () => {
-    const now = new Date().toISOString();
-    save({ lastTested: now });
-    toast({ title: "Connection test placeholder", description: "Configure a CMS endpoint or webhook URL first." });
+  const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [testing, setTesting] = useState(false);
+
+  const handleTestConnection = async () => {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
+      const r = await fetch(`${BASE}/api/leads/intake`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contactName: "Bridge Test",
+          email: "info@dcoreconstruction.co.uk",
+          phone: "07538001562",
+          notes: "Automated test from Website Bridge panel",
+          source: "bridge_test",
+          consent: true,
+        }),
+      });
+      const d = await r.json() as { ok?: boolean; id?: number; error?: string };
+      const ok = r.ok;
+      const msg = ok ? `✓ Webhook live — test lead saved to CRM (ID: ${d.id ?? "?"})` : (d.error ?? "Failed");
+      setTestResult({ ok, msg });
+      save({ lastTested: new Date().toISOString() });
+      if (ok) toast({ title: "Webhook test passed", description: msg });
+      else toast({ title: "Webhook test failed", description: msg, variant: "destructive" });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Network error";
+      setTestResult({ ok: false, msg });
+      toast({ title: "Webhook test failed", description: msg, variant: "destructive" });
+    } finally {
+      setTesting(false);
+    }
   };
 
   const copyInstructions = () => {
@@ -486,13 +516,21 @@ export default function WebsiteBridgePage() {
                     placeholder="Anything relevant about the website setup, access credentials location, etc." />
                 </div>
               </div>
-              <div className="flex items-center gap-3 pt-1">
-                <Button size="sm" variant="outline" onClick={handleTestConnection}
-                  className="border-[#1e293b] text-slate-300 hover:text-white text-xs">
-                  <Zap className="w-3 h-3 mr-1.5" /> Test Connection
-                </Button>
-                {config.lastTested && (
-                  <span className="text-xs text-slate-500">Last tested: {new Date(config.lastTested).toLocaleString("en-GB")}</span>
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center gap-3">
+                  <Button size="sm" variant="outline" onClick={handleTestConnection} disabled={testing}
+                    className="border-[#1e293b] text-slate-300 hover:text-white text-xs">
+                    <Zap className="w-3 h-3 mr-1.5" />
+                    {testing ? "Testing…" : "Test Connection"}
+                  </Button>
+                  {config.lastTested && (
+                    <span className="text-xs text-slate-500">Last tested: {new Date(config.lastTested).toLocaleString("en-GB")}</span>
+                  )}
+                </div>
+                {testResult && (
+                  <p className={`text-xs px-2 py-1 rounded ${testResult.ok ? "text-green-400 bg-green-900/20" : "text-red-400 bg-red-900/20"}`}>
+                    {testResult.msg}
+                  </p>
                 )}
               </div>
             </CardContent>
