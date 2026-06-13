@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, ExternalLink, Wifi, WifiOff } from "lucide-react";
+import { AlertTriangle, ExternalLink, Wifi, WifiOff, Settings } from "lucide-react";
+import { Link } from "wouter";
 import {
   SiGoogle, SiFacebook, SiInstagram,
   SiPinterest, SiYoutube, SiWordpress, SiGoogledrive,
@@ -166,9 +167,10 @@ export default function IntegrationsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {grouped[cat].map(integration => {
               const Icon = integration.icon;
+              const isMetaCard = integration.id === "facebook" || integration.id === "instagram";
               return (
                 <Card key={integration.id} data-testid={`card-integration-${integration.id}`}
-                  className="bg-[#0f1f3d] border-[#1e293b] hover:border-slate-600 transition-colors">
+                  className={`bg-[#0f1f3d] border-[#1e293b] hover:border-slate-600 transition-colors ${isMetaCard ? "border-[#c9a84c]/20" : ""}`}>
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
@@ -177,18 +179,33 @@ export default function IntegrationsPage() {
                         </div>
                         <div>
                           <p className="text-white font-semibold text-sm">{integration.name}</p>
-                          <Badge className="bg-slate-800 text-slate-500 border-slate-700 text-xs mt-0.5 h-4">
-                            <WifiOff className="w-2.5 h-2.5 mr-1" /> Not Connected
-                          </Badge>
+                          {isMetaCard ? (
+                            <Badge className="bg-amber-900/30 text-amber-400 border-amber-700/40 text-xs mt-0.5 h-4">
+                              <Settings className="w-2.5 h-2.5 mr-1" /> Needs API credentials
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-slate-800 text-slate-500 border-slate-700 text-xs mt-0.5 h-4">
+                              <WifiOff className="w-2.5 h-2.5 mr-1" /> Not Connected
+                            </Badge>
+                          )}
                         </div>
                       </div>
                     </div>
                     <p className="text-slate-400 text-xs leading-relaxed mb-4">{integration.description}</p>
                     <div className="flex gap-2">
-                      <Button size="sm" disabled
-                        className="flex-1 bg-[#0a1628] border border-[#1e293b] text-slate-500 hover:bg-[#0a1628] h-7 text-xs cursor-not-allowed">
-                        <Wifi className="w-3 h-3 mr-1.5" /> Connect
-                      </Button>
+                      {isMetaCard ? (
+                        <Button size="sm" asChild
+                          className="flex-1 bg-[#c9a84c]/10 border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c]/20 h-7 text-xs">
+                          <Link href="/meta-connect">
+                            <Settings className="w-3 h-3 mr-1.5" /> Configure
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button size="sm" disabled
+                          className="flex-1 bg-[#0a1628] border border-[#1e293b] text-slate-500 hover:bg-[#0a1628] h-7 text-xs cursor-not-allowed">
+                          <Wifi className="w-3 h-3 mr-1.5" /> Connect
+                        </Button>
+                      )}
                       <Button size="sm" variant="ghost" asChild
                         className="text-slate-500 hover:text-slate-300 h-7 w-7 p-0">
                         <a href={integration.docsUrl} target="_blank" rel="noopener noreferrer">
@@ -196,7 +213,9 @@ export default function IntegrationsPage() {
                         </a>
                       </Button>
                     </div>
-                    <p className="text-[10px] text-slate-600 mt-2 text-center">Publishing API — connect to enable auto-publishing</p>
+                    <p className="text-[10px] text-slate-600 mt-2 text-center">
+                      {isMetaCard ? "Meta Business Suite connected — API credentials needed" : "Publishing API — connect to enable auto-publishing"}
+                    </p>
                   </CardContent>
                 </Card>
               );

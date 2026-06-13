@@ -23,6 +23,7 @@ import {
   Zap,
   Mail,
   Rocket,
+  Share2,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ const NAV_GROUPS = [
       { href: "/quick-setup",      label: "Quick Setup",         icon: Rocket },
       { href: "/ecosystem",        label: "Ecosystem Hub",       icon: Layers },
       { href: "/setup-guide",      label: "Setup Guide",         icon: BookOpen },
+      { href: "/meta-connect",      label: "Meta Connect",         icon: Share2 },
       { href: "/integration-auth", label: "Integrations & Auth", icon: ShieldCheck },
       { href: "/website-bridge",   label: "Website Bridge",      icon: Globe },
       { href: "/google-drive",     label: "Google Drive",        icon: FolderOpen },

@@ -12,6 +12,7 @@ import emailRouter from "./email";
 import gdriveRouter from "./gdrive";
 import schedulerRouter from "./scheduler";
 import brandAssetsRouter from "./brand-assets";
+import metaRouter from "./meta";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(emailRouter);
 router.use(gdriveRouter);
 router.use(schedulerRouter);
 router.use(brandAssetsRouter);
+router.use(metaRouter);
 
 export default router;
