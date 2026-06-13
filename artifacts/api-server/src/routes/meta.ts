@@ -7,6 +7,7 @@ const router: IRouter = Router();
 
 const META_CREDS_KEY = "meta_credentials";
 const META_STATUS_KEY = "meta_status";
+const DRAFTS_KEY = "meta_draft_queue";
 const GRAPH_API = "https://graph.facebook.com/v19.0";
 
 interface MetaCredentials {
@@ -22,10 +23,12 @@ interface MetaStatus {
   status: "not_configured" | "credentials_saved" | "token_valid" | "page_accessible" | "instagram_accessible" | "ready_for_publishing" | "requires_api_approval";
   lastTested: string | null;
   lastError: string | null;
+  tokenExpiry: string | null;
+  grantedPermissions?: string[];
+  missingPermissions?: string[];
   tokenInfo?: { userId?: string; name?: string };
   pageInfo?: { id?: string; name?: string; category?: string };
   instagramInfo?: { id?: string; username?: string; name?: string };
-  missingPermissions?: string[];
 }
 
 async function getCreds(): Promise<MetaCredentials | null> {
@@ -41,9 +44,9 @@ async function getCreds(): Promise<MetaCredentials | null> {
 async function getMetaStatus(): Promise<MetaStatus> {
   try {
     const rows = await db.select().from(systemTokensTable).where(eq(systemTokensTable.key, META_STATUS_KEY)).limit(1);
-    if (!rows.length) return { status: "not_configured", lastTested: null, lastError: null };
+    if (!rows.length) return { status: "not_configured", lastTested: null, lastError: null, tokenExpiry: null };
     return rows[0].value as MetaStatus;
-  } catch { return { status: "not_configured", lastTested: null, lastError: null }; }
+  } catch { return { status: "not_configured", lastTested: null, lastError: null, tokenExpiry: null }; }
 }
 
 async function saveMetaStatus(s: MetaStatus): Promise<void> {
@@ -62,7 +65,6 @@ router.get("/meta/status", async (req, res): Promise<void> => {
     hasToken: !!(creds?.pageAccessToken),
     hasPageId: !!(creds?.pageId),
     hasInstagramId: !!(creds?.instagramAccountId),
-    // Return masked fields only — never return secrets
     appId: creds?.appId ?? null,
     pageId: creds?.pageId ?? null,
     instagramAccountId: creds?.instagramAccountId ?? null,
@@ -88,7 +90,15 @@ router.post("/meta/credentials", async (req, res): Promise<void> => {
   await db.insert(systemTokensTable)
     .values({ key: META_CREDS_KEY, value: next as unknown as Record<string, unknown> })
     .onConflictDoUpdate({ target: systemTokensTable.key, set: { value: next as unknown as Record<string, unknown>, updatedAt: new Date() } });
-  const newStatus: MetaStatus = { status: "credentials_saved", lastTested: null, lastError: null };
+  // Reset to credentials_saved on new save
+  const cur = await getMetaStatus();
+  const newStatus: MetaStatus = {
+    ...cur,
+    status: "credentials_saved",
+    lastError: null,
+    // If token changed, clear token-dependent info
+    ...(pageAccessToken?.trim() ? { tokenInfo: undefined, tokenExpiry: null, grantedPermissions: undefined, missingPermissions: undefined, pageInfo: undefined, instagramInfo: undefined } : {}),
+  };
   await saveMetaStatus(newStatus);
   res.json({ ok: true, status: "credentials_saved" });
 });
@@ -100,47 +110,77 @@ router.delete("/meta/credentials", async (req, res): Promise<void> => {
   res.json({ ok: true });
 });
 
-// POST /api/meta/test-token  — validate Page Access Token via Graph API
+// POST /api/meta/test-token — validate token, get expiry + permissions
 router.post("/meta/test-token", async (req, res): Promise<void> => {
   const creds = await getCreds();
   if (!creds?.pageAccessToken) { res.status(400).json({ ok: false, error: "No page access token saved." }); return; }
 
   try {
-    // Validate token via debug_token or /me
+    // 1. Validate token via /me
     const meRes = await fetch(`${GRAPH_API}/me?access_token=${encodeURIComponent(creds.pageAccessToken)}&fields=id,name`);
     const me = await meRes.json() as { id?: string; name?: string; error?: { message: string; type: string; code: number } };
 
     if (me.error) {
       const errMsg = me.error.message;
-      await saveMetaStatus({ status: "credentials_saved", lastTested: new Date().toISOString(), lastError: errMsg });
+      const cur = await getMetaStatus();
+      await saveMetaStatus({ ...cur, status: "credentials_saved", lastTested: new Date().toISOString(), lastError: errMsg });
       res.json({ ok: false, error: errMsg, code: me.error.code });
       return;
     }
 
-    // Also check permissions
+    // 2. Get token expiry + scopes via debug_token (requires app_id|app_secret as access_token)
+    let tokenExpiry: string | null = null;
+    let grantedFromDebug: string[] = [];
+    if (creds.appId && creds.appSecret) {
+      try {
+        const appToken = `${creds.appId}|${creds.appSecret}`;
+        const dbRes = await fetch(`${GRAPH_API}/debug_token?input_token=${encodeURIComponent(creds.pageAccessToken)}&access_token=${encodeURIComponent(appToken)}`);
+        const dbData = await dbRes.json() as { data?: { expires_at?: number; scopes?: string[]; is_valid?: boolean; app_id?: string } };
+        if (dbData.data?.expires_at) {
+          tokenExpiry = new Date(dbData.data.expires_at * 1000).toISOString();
+        }
+        grantedFromDebug = dbData.data?.scopes ?? [];
+      } catch { /* debug_token optional */ }
+    }
+
+    // 3. Check permissions via /me/permissions
     const permRes = await fetch(`${GRAPH_API}/me/permissions?access_token=${encodeURIComponent(creds.pageAccessToken)}`);
     const permData = await permRes.json() as { data?: { permission: string; status: string }[] };
-    const granted = (permData.data ?? []).filter(p => p.status === "granted").map(p => p.permission);
+    const granted = grantedFromDebug.length > 0
+      ? grantedFromDebug
+      : (permData.data ?? []).filter(p => p.status === "granted").map(p => p.permission);
+
     const required = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "instagram_basic", "instagram_content_publish"];
     const missing = required.filter(p => !granted.includes(p));
 
+    const cur = await getMetaStatus();
     const newStatus: MetaStatus = {
+      ...cur,
       status: missing.length > 0 ? "requires_api_approval" : "token_valid",
       lastTested: new Date().toISOString(),
       lastError: null,
-      tokenInfo: { userId: me.id, name: me.name },
+      tokenExpiry,
+      grantedPermissions: granted,
       missingPermissions: missing.length > 0 ? missing : undefined,
+      tokenInfo: { userId: me.id, name: me.name },
     };
     await saveMetaStatus(newStatus);
-    res.json({ ok: true, userId: me.id, name: me.name, grantedPermissions: granted, missingPermissions: missing, status: newStatus.status });
+    res.json({
+      ok: true, userId: me.id, name: me.name,
+      tokenExpiry,
+      grantedPermissions: granted,
+      missingPermissions: missing,
+      status: newStatus.status,
+    });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Network error";
-    await saveMetaStatus({ status: "credentials_saved", lastTested: new Date().toISOString(), lastError: msg });
+    const cur = await getMetaStatus();
+    await saveMetaStatus({ ...cur, status: "credentials_saved", lastTested: new Date().toISOString(), lastError: msg });
     res.status(500).json({ ok: false, error: msg });
   }
 });
 
-// POST /api/meta/test-page  — test Facebook Page access
+// POST /api/meta/test-page — test Facebook Page access
 router.post("/meta/test-page", async (req, res): Promise<void> => {
   const creds = await getCreds();
   if (!creds?.pageAccessToken || !creds?.pageId) {
@@ -151,7 +191,9 @@ router.post("/meta/test-page", async (req, res): Promise<void> => {
     const data = await r.json() as { id?: string; name?: string; category?: string; fan_count?: number; link?: string; error?: { message: string } };
     if (data.error) { res.json({ ok: false, error: data.error.message }); return; }
     const cur = await getMetaStatus();
-    const updated: MetaStatus = { ...cur, status: "page_accessible", pageInfo: { id: data.id, name: data.name, category: data.category }, lastError: null };
+    // Advance to ready if instagram also accessible, else page_accessible
+    const nextStatus = cur.instagramInfo?.username ? "ready_for_publishing" : "page_accessible";
+    const updated: MetaStatus = { ...cur, status: nextStatus, pageInfo: { id: data.id, name: data.name, category: data.category }, lastError: null };
     await saveMetaStatus(updated);
     res.json({ ok: true, page: { id: data.id, name: data.name, category: data.category, fanCount: data.fan_count, link: data.link } });
   } catch (e) {
@@ -159,7 +201,7 @@ router.post("/meta/test-page", async (req, res): Promise<void> => {
   }
 });
 
-// POST /api/meta/test-instagram  — test Instagram Business Account
+// POST /api/meta/test-instagram — test Instagram Business Account
 router.post("/meta/test-instagram", async (req, res): Promise<void> => {
   const creds = await getCreds();
   if (!creds?.pageAccessToken || !creds?.instagramAccountId) {
@@ -170,7 +212,9 @@ router.post("/meta/test-instagram", async (req, res): Promise<void> => {
     const data = await r.json() as { id?: string; name?: string; username?: string; biography?: string; followers_count?: number; media_count?: number; error?: { message: string } };
     if (data.error) { res.json({ ok: false, error: data.error.message }); return; }
     const cur = await getMetaStatus();
-    const updated: MetaStatus = { ...cur, status: "instagram_accessible", instagramInfo: { id: data.id, username: data.username, name: data.name }, lastError: null };
+    // Advance to ready if page also accessible
+    const nextStatus = cur.pageInfo?.id ? "ready_for_publishing" : "instagram_accessible";
+    const updated: MetaStatus = { ...cur, status: nextStatus, instagramInfo: { id: data.id, username: data.username, name: data.name }, lastError: null };
     await saveMetaStatus(updated);
     res.json({ ok: true, instagram: { id: data.id, username: data.username, name: data.name, followers: data.followers_count, posts: data.media_count } });
   } catch (e) {
@@ -178,19 +222,17 @@ router.post("/meta/test-instagram", async (req, res): Promise<void> => {
   }
 });
 
-// POST /api/meta/draft-post  — save a draft post to queue (approval gate, NOT published)
+// POST /api/meta/draft-post — save draft to approval queue (NOT published)
 router.post("/meta/draft-post", async (req, res): Promise<void> => {
   const { message, platform, projectId } = req.body as { message?: string; platform?: string; projectId?: number };
   if (!message?.trim()) { res.status(400).json({ ok: false, error: "Post message is required." }); return; }
-  // Store as a pending draft in system_tokens
-  const DRAFTS_KEY = "meta_draft_queue";
   let drafts: object[] = [];
   try {
     const rows = await db.select().from(systemTokensTable).where(eq(systemTokensTable.key, DRAFTS_KEY)).limit(1);
     if (rows.length) drafts = (rows[0].value as { items: object[] })?.items ?? [];
   } catch { /* ignore */ }
   const draft = { id: Date.now(), message: message.trim(), platform: platform ?? "facebook", projectId: projectId ?? null, createdAt: new Date().toISOString(), status: "pending_approval" };
-  drafts = [draft, ...drafts].slice(0, 50); // Keep last 50 drafts
+  drafts = [draft, ...drafts].slice(0, 50);
   await db.insert(systemTokensTable)
     .values({ key: DRAFTS_KEY, value: { items: drafts } })
     .onConflictDoUpdate({ target: systemTokensTable.key, set: { value: { items: drafts }, updatedAt: new Date() } });
@@ -199,7 +241,6 @@ router.post("/meta/draft-post", async (req, res): Promise<void> => {
 
 // GET /api/meta/drafts
 router.get("/meta/drafts", async (req, res): Promise<void> => {
-  const DRAFTS_KEY = "meta_draft_queue";
   try {
     const rows = await db.select().from(systemTokensTable).where(eq(systemTokensTable.key, DRAFTS_KEY)).limit(1);
     if (!rows.length) { res.json({ items: [] }); return; }

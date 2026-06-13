@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -686,6 +687,27 @@ export default function IntegrationAuthPage() {
               {/* Expanded body */}
               {isExpanded && (
                 <div className="border-t border-[#1e293b] p-5 space-y-5">
+                  {/* Meta Connect banner for Facebook and Instagram */}
+                  {(integ.id === "facebook" || integ.id === "instagram") && (
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-[#c9a84c]/10 border border-[#c9a84c]/30">
+                      <div className="text-xl">{integ.id === "facebook" ? "👥" : "📸"}</div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[#c9a84c] text-xs font-semibold">
+                          {integ.id === "facebook" ? "Facebook Page" : "Instagram Business"} — use Meta Connect for real API setup
+                        </p>
+                        <p className="text-slate-500 text-[10px] mt-0.5">
+                          Meta Connect stores your App ID, App Secret, Page ID, Instagram Account ID and long-lived token in the database.
+                          It runs live tests against the Graph API and shows real status including token expiry and granted permissions.
+                          The checklist below is for reference — configuration happens in Meta Connect.
+                        </p>
+                      </div>
+                      <Link href="/meta-connect" className="shrink-0">
+                        <Button size="sm" className="bg-[#c9a84c] hover:bg-[#e8c96a] text-[#07101c] font-semibold h-7 text-xs whitespace-nowrap">
+                          Open Meta Connect →
+                        </Button>
+                      </Link>
+                    </div>
+                  )}
                   {/* Status + Account URL */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">

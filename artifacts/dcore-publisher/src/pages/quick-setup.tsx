@@ -4,12 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "wouter";
 import {
   Mail, Cloud, Globe, Share2, Building2, Eye, EyeOff,
   Copy, Check, Loader2, CheckCircle2, XCircle, AlertCircle,
   ChevronDown, ChevronUp, Zap, ExternalLink, Save, RefreshCw,
-  LogOut,
+  LogOut, CheckCircle, Settings,
 } from "lucide-react";
+import { SiFacebook, SiInstagram } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 
 const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
@@ -24,6 +26,21 @@ const COMPANY = {
 };
 
 type SectionKey = "smtp" | "drive" | "bridge" | "social" | "gbp";
+
+interface MetaQuickStatus {
+  status: string;
+  configured: boolean;
+  hasToken: boolean;
+  hasPageId: boolean;
+  hasInstagramId: boolean;
+  appSecretSaved: boolean;
+  tokenSaved: boolean;
+  lastTested: string | null;
+  tokenExpiry: string | null;
+  pageInfo?: { name?: string };
+  instagramInfo?: { username?: string };
+  missingPermissions?: string[];
+}
 
 interface SmtpState {
   saved: boolean; connected: boolean; host: string | null;
@@ -61,6 +78,7 @@ export default function QuickSetupPage() {
   const [open, setOpen] = useState<SectionKey>("smtp");
   const [smtp, setSmtp] = useState<SmtpState | null>(null);
   const [drive, setDrive] = useState<DriveState | null>(null);
+  const [metaStatus, setMetaStatus] = useState<MetaQuickStatus | null>(null);
   const [leadCount, setLeadCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -89,11 +107,13 @@ export default function QuickSetupPage() {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [smtpR, driveR, leadsR] = await Promise.all([
+      const [smtpR, driveR, leadsR, metaR] = await Promise.all([
         fetch(`${BASE}/api/smtp/config`).then(r => r.json()).catch(() => null),
         fetch(`${BASE}/api/gdrive/config`).then(r => r.json()).catch(() => null),
         fetch(`${BASE}/api/contacts?limit=1`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/meta/status`).then(r => r.json()).catch(() => null),
       ]);
+      if (metaR) setMetaStatus(metaR as MetaQuickStatus);
       if (smtpR) {
         setSmtp(smtpR as SmtpState);
         if ((smtpR as SmtpState).host) setSHost((smtpR as SmtpState).host!);
@@ -492,44 +512,123 @@ document.querySelector('form').addEventListener('submit', async function(e) {
       </Card>
 
       {/* ── SECTION 4: SOCIAL MEDIA ── */}
-      <Card className="border border-[#1e293b] bg-[#0f1f3d]">
+      <Card className={`border bg-[#0f1f3d] ${
+        metaStatus?.status === "ready_for_publishing" ? "border-green-700/30" :
+        metaStatus?.configured ? "border-amber-700/30" : "border-[#1e293b]"
+      }`}>
         <button className="w-full text-left" onClick={() => toggle("social")}>
           <div className="flex items-center gap-3 p-4">
             <div className="w-9 h-9 rounded-lg bg-[#0a1628] border border-[#1e293b] flex items-center justify-center shrink-0">
-              <Share2 className="w-4 h-4 text-slate-500" />
+              <Share2 className={`w-4 h-4 ${metaStatus?.status === "ready_for_publishing" ? "text-green-400" : metaStatus?.configured ? "text-amber-400" : "text-slate-500"}`} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-white">Social Media Publishing</p>
-              <p className="text-xs text-slate-500">Facebook, Instagram, LinkedIn, Pinterest, YouTube</p>
+              <p className="text-xs text-slate-500">Facebook · Instagram · LinkedIn · Pinterest · YouTube</p>
             </div>
-            <Badge className="bg-slate-700/40 text-slate-400 border-slate-600/40 text-[10px]">Requires API approval</Badge>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin text-slate-600" /> : (
+              metaStatus?.status === "ready_for_publishing"
+                ? <Badge className="bg-green-900/40 text-green-400 border-green-700/40 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Meta Ready</Badge>
+                : metaStatus?.status === "requires_api_approval"
+                  ? <Badge className="bg-orange-900/40 text-orange-400 border-orange-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Missing permissions</Badge>
+                  : metaStatus?.configured
+                    ? <Badge className="bg-amber-900/40 text-amber-300 border-amber-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Saved — test required</Badge>
+                    : <Badge className="bg-slate-700/40 text-slate-400 border-slate-600/40 text-[10px]">API credentials needed</Badge>
+            )}
             {open === "social" ? <ChevronUp className="w-4 h-4 text-slate-500 ml-2 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-500 ml-2 shrink-0" />}
           </div>
         </button>
 
         {open === "social" && (
           <CardContent className="px-4 pb-5 pt-0 border-t border-[#1e293b]">
-            <p className="text-xs text-slate-500 pt-3 mb-3">
-              Content packs for all 5 platforms are generated automatically. Actual posting requires a separately approved developer application on each platform. This is not a code limitation — each platform requires you to submit an app for review before granting API access.
-            </p>
-            <div className="space-y-2">
-              {[
-                { name: "Facebook / Instagram", url: "https://developers.facebook.com/apps/", note: "Create a Business App → request pages_manage_posts permission → submit for review" },
-                { name: "LinkedIn", url: "https://www.linkedin.com/developers/apps/new", note: "Create app linked to a LinkedIn Company Page → request r_organization_social → submit for review" },
-                { name: "Pinterest", url: "https://developers.pinterest.com/", note: "Create app → request write access → submit for review" },
-                { name: "YouTube", url: "https://console.cloud.google.com/", note: "Enable YouTube Data API v3 in GCP → OAuth → request youtube.upload scope" },
-              ].map(p => (
-                <div key={p.name} className="flex items-start gap-3 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2.5">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-300">{p.name}</p>
-                    <p className="text-[11px] text-slate-600 mt-0.5">{p.note}</p>
+
+            {/* Meta / Facebook / Instagram — live status */}
+            <div className="pt-3 space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Meta (Facebook + Instagram)</p>
+                <Link href="/meta-connect">
+                  <Button size="sm" className="bg-[#c9a84c]/10 border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c]/20 h-7 text-xs">
+                    <Settings className="w-3 h-3 mr-1.5" /> Configure Meta API
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Account tiles */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className={`flex items-center gap-2 rounded-lg px-2.5 py-2 border ${metaStatus?.pageInfo?.name ? "bg-green-900/10 border-green-800/30" : "bg-[#0a1628] border-[#1e293b]"}`}>
+                  <SiFacebook className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-slate-300 text-xs truncate">{metaStatus?.pageInfo?.name ?? "DCore Construction"}</p>
+                    <p className="text-slate-600 text-[10px]">{metaStatus?.pageInfo?.name ? "✓ Page verified" : "In Meta Business Suite"}</p>
                   </div>
-                  <a href={p.url} target="_blank" rel="noreferrer"
-                    className="text-[11px] text-blue-400 hover:underline shrink-0 flex items-center gap-0.5 mt-0.5">
-                    Open <ExternalLink className="w-3 h-3 ml-0.5" />
-                  </a>
                 </div>
-              ))}
+                <div className={`flex items-center gap-2 rounded-lg px-2.5 py-2 border ${metaStatus?.instagramInfo?.username ? "bg-green-900/10 border-green-800/30" : "bg-[#0a1628] border-[#1e293b]"}`}>
+                  <SiInstagram className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-slate-300 text-xs truncate">
+                      {metaStatus?.instagramInfo?.username ? `@${metaStatus.instagramInfo.username}` : "@dcoreconstructionltd"}
+                    </p>
+                    <p className="text-slate-600 text-[10px]">{metaStatus?.instagramInfo?.username ? "✓ Account verified" : "In Meta Business Suite"}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status row */}
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { label: "App ID", ok: metaStatus?.configured, val: metaStatus?.configured ? "Saved" : "Missing" },
+                  { label: "Access Token", ok: metaStatus?.tokenSaved, val: metaStatus?.tokenSaved ? "Saved" : "Missing" },
+                  { label: "Last Test", ok: !!(metaStatus?.lastTested), val: metaStatus?.lastTested ? new Date(metaStatus.lastTested).toLocaleDateString("en-GB") : "Never" },
+                ].map(({ label, ok, val }) => (
+                  <div key={label} className="bg-[#0a1628] border border-[#1e293b] rounded-lg p-2 text-center">
+                    <p className={`text-xs font-semibold ${ok ? "text-green-400" : "text-slate-500"}`}>{ok ? "✓" : "✗"} {val}</p>
+                    <p className="text-[10px] text-slate-600">{label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Missing permissions list */}
+              {metaStatus?.missingPermissions && metaStatus.missingPermissions.length > 0 && (
+                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-orange-900/15 border border-orange-700/30">
+                  <AlertCircle className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-orange-300 text-[10px] font-semibold mb-0.5">Missing permissions — request in Meta App Review:</p>
+                    {metaStatus.missingPermissions.map(p => (
+                      <code key={p} className="block text-orange-400/80 text-[10px] font-mono">{p}</code>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Ready state */}
+              {metaStatus?.status === "ready_for_publishing" && (
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-green-900/15 border border-green-700/30">
+                  <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
+                  <p className="text-green-300 text-xs font-medium">Meta API ready — token valid, page and Instagram accessible</p>
+                </div>
+              )}
+            </div>
+
+            {/* Other platforms */}
+            <div className="mt-4 pt-3 border-t border-[#1e293b]">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-2">Other platforms — API approval required</p>
+              <div className="space-y-2">
+                {[
+                  { name: "LinkedIn", url: "https://www.linkedin.com/developers/apps/new", note: "Create app → request r_organization_social → submit for review" },
+                  { name: "Pinterest", url: "https://developers.pinterest.com/", note: "Create app → request write access → submit for review" },
+                  { name: "YouTube", url: "https://console.cloud.google.com/", note: "Enable YouTube Data API v3 in GCP → request youtube.upload scope" },
+                ].map(p => (
+                  <div key={p.name} className="flex items-start gap-3 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-400">{p.name}</p>
+                      <p className="text-[10px] text-slate-600 mt-0.5">{p.note}</p>
+                    </div>
+                    <a href={p.url} target="_blank" rel="noreferrer"
+                      className="text-[10px] text-blue-400 hover:underline shrink-0 flex items-center gap-0.5">
+                      Open <ExternalLink className="w-2.5 h-2.5 ml-0.5" />
+                    </a>
+                  </div>
+                ))}
+              </div>
             </div>
           </CardContent>
         )}
