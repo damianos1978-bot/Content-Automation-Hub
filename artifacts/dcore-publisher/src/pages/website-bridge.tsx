@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -115,7 +115,7 @@ HTML example:
 ────────────────────────────────────────
 For any contact, enquiry, or callback form on the website, add a form submission
 webhook that POSTs lead data to:
-  [CONFIGURE IN AUTO PUBLISHER: /api/leads/webhook]
+  ${PUBLISHER_URL}/api/leads/intake
 
 Fields to forward: name, email, phone, postcode, message, source="website"
 
@@ -182,6 +182,15 @@ const DEFAULT_CONFIG: BridgeConfig = {
   lastTested: null,
 };
 
+interface BridgeApiStatus {
+  endpointHealthy: boolean;
+  endpointUrl: string;
+  leadsReceived: number;
+  testLeadsReceived: number;
+  lastLeadAt: string | null;
+  status: "connected" | "endpoint_ready";
+}
+
 export default function WebsiteBridgePage() {
   const { toast } = useToast();
   const [config, setConfig] = useState<BridgeConfig>(() => {
@@ -193,6 +202,18 @@ export default function WebsiteBridgePage() {
   });
   const [copied, setCopied] = useState(false);
   const [copiedReg, setCopiedReg] = useState<string | null>(null);
+  const [bridgeApi, setBridgeApi] = useState<BridgeApiStatus | null>(null);
+
+  const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
+
+  const fetchBridgeStatus = () => {
+    fetch(`${BASE}/api/website-bridge/status`)
+      .then(r => r.json() as Promise<BridgeApiStatus>)
+      .then(d => setBridgeApi(d))
+      .catch(() => null);
+  };
+
+  useEffect(() => { fetchBridgeStatus(); }, []);
 
   const save = (patch: Partial<BridgeConfig>) => {
     const next = { ...config, ...patch };
@@ -296,6 +317,42 @@ export default function WebsiteBridgePage() {
           </div>
         </div>
       </div>
+
+      {/* Live endpoint status — reads from real DB */}
+      {bridgeApi && (
+        <div className={`flex items-start gap-3 rounded-xl px-4 py-3 border ${
+          bridgeApi.leadsReceived > 0
+            ? "bg-green-900/20 border-green-700/30"
+            : bridgeApi.testLeadsReceived > 0
+            ? "bg-amber-900/20 border-amber-700/30"
+            : "bg-[#0f1f3d] border-[#1e293b]"
+        }`}>
+          <div className={`w-2.5 h-2.5 rounded-full shrink-0 mt-1 ${
+            bridgeApi.leadsReceived > 0 ? "bg-green-400" : bridgeApi.testLeadsReceived > 0 ? "bg-amber-400" : "bg-slate-500"
+          }`} />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className={`text-sm font-semibold ${
+                bridgeApi.leadsReceived > 0 ? "text-green-400"
+                : bridgeApi.testLeadsReceived > 0 ? "text-amber-300"
+                : "text-slate-400"
+              }`}>
+                {bridgeApi.leadsReceived > 0
+                  ? `✓ Receiving leads — ${bridgeApi.leadsReceived} from website`
+                  : bridgeApi.testLeadsReceived > 0
+                  ? "Endpoint live — no real website leads yet"
+                  : "Endpoint ready — snippet not yet installed on website"}
+              </span>
+              <button onClick={fetchBridgeStatus} className="text-[10px] text-slate-500 hover:text-slate-300 underline">Refresh</button>
+            </div>
+            <p className="text-[10px] text-slate-500 mt-0.5">
+              Endpoint: <code className="text-slate-300">/api/leads/intake</code>
+              {bridgeApi.testLeadsReceived > 0 && ` · ${bridgeApi.testLeadsReceived} test lead(s) in DB`}
+              {bridgeApi.lastLeadAt && ` · Last: ${new Date(bridgeApi.lastLeadAt).toLocaleDateString("en-GB")}`}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* System overview cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

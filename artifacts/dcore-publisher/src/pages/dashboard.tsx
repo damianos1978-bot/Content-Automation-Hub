@@ -86,7 +86,7 @@ export default function Dashboard() {
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
-  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean; metaConfigured: boolean } | null>(null);
+  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean; metaConfigured: boolean; websiteLeads: number; websiteTested: boolean } | null>(null);
 
   useEffect(() => {
     const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
@@ -95,7 +95,8 @@ export default function Dashboard() {
       fetch(`${BASE}/api/gdrive/status`).then(r => r.json() as Promise<{ authorized: boolean }>).catch(() => null),
       fetch(`${BASE}/api/brand-assets`).then(r => r.json() as Promise<{ masterLogo: string | null; masterLogoSupplied: boolean; slots: Record<string, string> }>).catch(() => null),
       fetch(`${BASE}/api/meta/status`).then(r => r.json() as Promise<{ configured: boolean }>).catch(() => null),
-    ]).then(([email, drive, brand, meta]) => {
+      fetch(`${BASE}/api/website-bridge/status`).then(r => r.json() as Promise<{ leadsReceived: number; testLeadsReceived: number; endpointHealthy: boolean }>).catch(() => null),
+    ]).then(([email, drive, brand, meta, bridge]) => {
       const brandingOk = !!(brand?.masterLogo || brand?.masterLogoSupplied || (brand?.slots && Object.keys(brand.slots).length > 0));
       if (brandingOk && brand) {
         if (brand.masterLogo) localStorage.setItem("dcore_master_logo", brand.masterLogo);
@@ -107,6 +108,8 @@ export default function Dashboard() {
         drive: drive?.authorized === true,
         branding: brandingOk,
         metaConfigured: meta?.configured === true,
+        websiteLeads: bridge?.leadsReceived ?? 0,
+        websiteTested: (bridge?.testLeadsReceived ?? 0) > 0 || (bridge?.leadsReceived ?? 0) > 0,
       });
     });
   }, []);
@@ -136,9 +139,11 @@ export default function Dashboard() {
     sys.intStates.google_business?.status === "connected" ? "connected" : "not_connected";
 
   const websiteStatus: SysStatus =
-    sys.liveConnections >= 2 ? "connected"
-    : sys.liveConnections >= 1 ? "partial"
-    : "not_connected";
+    apiStatus !== null
+      ? (apiStatus.websiteLeads > 0 ? "connected" : apiStatus.websiteTested ? "partial" : "not_connected")
+      : sys.liveConnections >= 2 ? "connected"
+      : sys.liveConnections >= 1 ? "partial"
+      : "not_connected";
 
   const brandingStatus: SysStatus =
     apiStatus !== null

@@ -171,6 +171,36 @@ router.post("/leads/intake", async (req, res): Promise<void> => {
   res.status(201).json({ ok: true, id: contact.id });
 });
 
+router.get("/website-bridge/status", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({ source: contactsTable.source, createdAt: contactsTable.createdAt })
+    .from(contactsTable)
+    .where(
+      or(
+        eq(contactsTable.source, "website_form"),
+        eq(contactsTable.source, "website"),
+        eq(contactsTable.source, "bridge_test"),
+        ilike(contactsTable.source, "website%"),
+      )
+    )
+    .orderBy(desc(contactsTable.createdAt))
+    .limit(200);
+
+  const realLeads = rows.filter(r => r.source !== "bridge_test");
+  const testLeads = rows.filter(r => r.source === "bridge_test");
+  const lastLeadAt = realLeads[0]?.createdAt ?? testLeads[0]?.createdAt ?? null;
+  const status = realLeads.length > 0 ? "connected" : rows.length > 0 ? "endpoint_ready" : "endpoint_ready";
+
+  res.json({
+    endpointHealthy: true,
+    endpointUrl: "/api/leads/intake",
+    leadsReceived: realLeads.length,
+    testLeadsReceived: testLeads.length,
+    lastLeadAt,
+    status,
+  });
+});
+
 router.get("/contacts/:id", async (req, res): Promise<void> => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
