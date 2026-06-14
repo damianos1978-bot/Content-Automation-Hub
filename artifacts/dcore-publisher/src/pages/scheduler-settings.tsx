@@ -66,6 +66,12 @@ export default function SchedulerSettingsPage() {
         <p className="text-slate-400 text-sm">
           Control when and how content is published. All external posting is disabled until integrations are connected and approvals are given.
         </p>
+        <div className="mt-3 flex items-start gap-2 bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2.5 text-xs text-slate-400">
+          <Info className="w-3.5 h-3.5 text-[#c9a84c] shrink-0 mt-0.5" />
+          <span>
+            <span className="text-white font-medium">Preferences saved locally.</span> The backend scheduler runs every 60 seconds and processes approved projects. These UI settings are stored in your browser — they do not yet control the backend scheduler timing or dry-run behaviour directly. The scheduler currently updates DB status only; actual external API posting (Facebook, Instagram) is not yet implemented.
+          </span>
+        </div>
       </div>
 
       {/* Status banner */}

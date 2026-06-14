@@ -86,7 +86,7 @@ export default function Dashboard() {
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
-  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean } | null>(null);
+  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean; metaConfigured: boolean } | null>(null);
 
   useEffect(() => {
     const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
@@ -94,14 +94,20 @@ export default function Dashboard() {
       fetch(`${BASE}/api/email/status`).then(r => r.json() as Promise<{ configured: boolean }>).catch(() => null),
       fetch(`${BASE}/api/gdrive/status`).then(r => r.json() as Promise<{ authorized: boolean }>).catch(() => null),
       fetch(`${BASE}/api/brand-assets`).then(r => r.json() as Promise<{ masterLogo: string | null; masterLogoSupplied: boolean; slots: Record<string, string> }>).catch(() => null),
-    ]).then(([email, drive, brand]) => {
+      fetch(`${BASE}/api/meta/status`).then(r => r.json() as Promise<{ configured: boolean }>).catch(() => null),
+    ]).then(([email, drive, brand, meta]) => {
       const brandingOk = !!(brand?.masterLogo || brand?.masterLogoSupplied || (brand?.slots && Object.keys(brand.slots).length > 0));
       if (brandingOk && brand) {
         if (brand.masterLogo) localStorage.setItem("dcore_master_logo", brand.masterLogo);
         if (brand.masterLogoSupplied) localStorage.setItem("dcore_master_logo_supplied", "true");
         if (brand.slots && Object.keys(brand.slots).length > 0) localStorage.setItem("dcore_uploaded_logos", JSON.stringify(brand.slots));
       }
-      setApiStatus({ email: email?.configured === true, drive: drive?.authorized === true, branding: brandingOk });
+      setApiStatus({
+        email: email?.configured === true,
+        drive: drive?.authorized === true,
+        branding: brandingOk,
+        metaConfigured: meta?.configured === true,
+      });
     });
   }, []);
 
@@ -119,10 +125,11 @@ export default function Dashboard() {
       : sys.intStates.smtp_gmail?.status === "pending" ? "partial"
       : "not_connected";
 
+  const metaFromApi = apiStatus?.metaConfigured === true;
   const socialConnectedCount = SOCIAL_IDS.filter(id => sys.intStates[id]?.status === "connected").length;
   const socialStatus: SysStatus =
-    socialConnectedCount === SOCIAL_IDS.length ? "connected"
-    : socialConnectedCount > 0 ? "partial"
+    metaFromApi && socialConnectedCount >= SOCIAL_IDS.length ? "connected"
+    : (metaFromApi || socialConnectedCount > 0) ? "partial"
     : "not_connected";
 
   const gbpStatus: SysStatus =
@@ -145,7 +152,7 @@ export default function Dashboard() {
     { id: "estimator",  label: "Estimator",            desc: "Quotes & cost breakdowns",       status: "operational",  href: "/estimator" },
     { id: "drive",      label: "Google Drive",         desc: "Photo import pipeline",          status: driveStatus,    href: "/google-drive" },
     { id: "email",      label: "Email / SMTP",         desc: "Campaigns & outreach",           status: emailStatus,    href: "/quick-setup" },
-    { id: "social",     label: "Social Media",         desc: "FB · IG · LinkedIn · Pinterest", status: socialStatus,   href: "/deployment-status" },
+    { id: "social",     label: "Social Media",         desc: "Meta credentials · FB · IG",     status: socialStatus,   href: "/meta-connect" },
     { id: "gbp",        label: "Google Business",      desc: "GBP posts & reviews",            status: gbpStatus,      href: "/deployment-status" },
     { id: "branding",   label: "Brand Assets",         desc: "Logo & colour palette",          status: brandingStatus, href: "/brand-assets" },
   ];
