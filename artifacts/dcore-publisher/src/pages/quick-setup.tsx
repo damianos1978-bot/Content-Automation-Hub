@@ -79,7 +79,8 @@ export default function QuickSetupPage() {
   const [smtp, setSmtp] = useState<SmtpState | null>(null);
   const [drive, setDrive] = useState<DriveState | null>(null);
   const [metaStatus, setMetaStatus] = useState<MetaQuickStatus | null>(null);
-  const [leadCount, setLeadCount] = useState<number | null>(null);
+  const [bridgeStatus, setBridgeStatus] = useState<{ leadsReceived: number; testLeadsReceived: number; endpointHealthy: boolean; lastLeadAt: string | null } | null>(null);
+  const [bridgeVerifying, setBridgeVerifying] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // SMTP form
@@ -107,10 +108,10 @@ export default function QuickSetupPage() {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [smtpR, driveR, leadsR, metaR] = await Promise.all([
+      const [smtpR, driveR, bridgeR, metaR] = await Promise.all([
         fetch(`${BASE}/api/smtp/config`).then(r => r.json()).catch(() => null),
         fetch(`${BASE}/api/gdrive/config`).then(r => r.json()).catch(() => null),
-        fetch(`${BASE}/api/contacts?limit=1`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/website-bridge/status`).then(r => r.json()).catch(() => null),
         fetch(`${BASE}/api/meta/status`).then(r => r.json()).catch(() => null),
       ]);
       if (metaR) setMetaStatus(metaR as MetaQuickStatus);
@@ -126,7 +127,7 @@ export default function QuickSetupPage() {
         if ((driveR as DriveState).clientId) setDClientId((driveR as DriveState).clientId!);
         if ((driveR as DriveState).folderId) setDFolder((driveR as DriveState).folderId!);
       }
-      setLeadCount(Array.isArray(leadsR) ? leadsR.length : null);
+      if (bridgeR) setBridgeStatus(bridgeR as typeof bridgeStatus);
     } finally {
       setLoading(false);
     }
@@ -205,6 +206,16 @@ export default function QuickSetupPage() {
       }
     } catch { setDriveMsg({ ok: false, text: "Network error." }); }
     finally { setDriveTesting(false); }
+  };
+
+  const bridgeVerify = async () => {
+    setBridgeVerifying(true);
+    try {
+      const r = await fetch(`${BASE}/api/website-bridge/status`);
+      const d = await r.json() as typeof bridgeStatus;
+      setBridgeStatus(d);
+    } catch { /* silent */ }
+    finally { setBridgeVerifying(false); }
   };
 
   const toggle = (key: SectionKey) => setOpen(prev => prev === key ? ("" as SectionKey) : key);
@@ -423,7 +434,11 @@ export default function QuickSetupPage() {
       </Card>
 
       {/* ── SECTION 3: WEBSITE BRIDGE / LEAD INTAKE ── */}
-      <Card className={`border ${leadCount !== null && leadCount > 0 ? "border-green-700/30" : "border-[#1e293b]"} bg-[#0f1f3d]`}>
+      <Card className={`border ${
+        (bridgeStatus?.leadsReceived ?? 0) > 0 ? "border-green-700/30"
+        : (bridgeStatus?.testLeadsReceived ?? 0) > 0 ? "border-amber-700/30"
+        : "border-[#1e293b]"
+      } bg-[#0f1f3d]`}>
         <button className="w-full text-left" onClick={() => toggle("bridge")}>
           <div className="flex items-center gap-3 p-4">
             <div className="w-9 h-9 rounded-lg bg-[#0a1628] border border-[#1e293b] flex items-center justify-center shrink-0">
@@ -435,9 +450,11 @@ export default function QuickSetupPage() {
             </div>
             {loading
               ? <Loader2 className="w-4 h-4 animate-spin text-slate-600" />
-              : leadCount !== null && leadCount > 0
-                ? <Badge className="bg-green-900/40 text-green-400 border-green-700/40 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />{leadCount} lead(s) received</Badge>
-                : <Badge className="bg-blue-900/40 text-blue-300 border-blue-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Webhook ready — add to site</Badge>}
+              : (bridgeStatus?.leadsReceived ?? 0) > 0
+                ? <Badge className="bg-green-900/40 text-green-400 border-green-700/40 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />{bridgeStatus!.leadsReceived} real lead(s) in CRM</Badge>
+                : (bridgeStatus?.testLeadsReceived ?? 0) > 0
+                  ? <Badge className="bg-amber-900/40 text-amber-300 border-amber-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Endpoint live — no real leads yet</Badge>
+                  : <Badge className="bg-blue-900/40 text-blue-300 border-blue-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Snippet not on website yet</Badge>}
             {open === "bridge" ? <ChevronUp className="w-4 h-4 text-slate-500 ml-2 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-500 ml-2 shrink-0" />}
           </div>
         </button>
@@ -506,6 +523,33 @@ document.querySelector('form').addEventListener('submit', async function(e) {
                   <li>Paste the script above → Save & Publish</li>
                 </ol>
               </div>
+            </div>
+
+            {/* Preflight check */}
+            <div className="flex items-center gap-3 flex-wrap pt-1">
+              <Button onClick={() => void bridgeVerify()} disabled={bridgeVerifying} size="sm"
+                className="bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs h-8">
+                {bridgeVerifying
+                  ? <><Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />Checking…</>
+                  : <><Zap className="w-3.5 h-3.5 mr-1" />Verify endpoint</>}
+              </Button>
+              {bridgeStatus && (
+                <span className={`text-xs flex items-center gap-1.5 ${
+                  bridgeStatus.leadsReceived > 0 ? "text-green-400"
+                  : bridgeStatus.testLeadsReceived > 0 ? "text-amber-400"
+                  : "text-slate-500"
+                }`}>
+                  {bridgeStatus.endpointHealthy
+                    ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    : <XCircle className="w-3.5 h-3.5 shrink-0" />}
+                  {bridgeStatus.leadsReceived > 0
+                    ? `${bridgeStatus.leadsReceived} real website lead(s) in CRM`
+                    : bridgeStatus.testLeadsReceived > 0
+                    ? `${bridgeStatus.testLeadsReceived} test lead(s) in DB — endpoint is live, awaiting real website submit`
+                    : "Endpoint healthy — no leads yet (snippet not installed on website)"}
+                  {bridgeStatus.lastLeadAt && ` · Last: ${new Date(bridgeStatus.lastLeadAt).toLocaleDateString("en-GB")}`}
+                </span>
+              )}
             </div>
           </CardContent>
         )}

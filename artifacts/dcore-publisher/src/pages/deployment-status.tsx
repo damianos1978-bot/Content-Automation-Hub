@@ -175,6 +175,61 @@ export default function DeploymentStatusPage() {
         </Button>
       </div>
 
+      {/* ── Deploy to Production guide ── */}
+      <Card className="bg-[#0f1f3d] border-[#c9a84c]/20">
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Zap className="w-4 h-4 text-[#c9a84c]" />
+            <p className="text-sm font-bold text-white">Deploy to Production — publish to <code className="text-[#c9a84c] font-mono text-xs">content-automation-hub.replit.app</code></p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Steps in Replit</p>
+              <ol className="space-y-2.5">
+                {[
+                  { n: "1", label: "Click the blue Deploy button", desc: "Top-right of the Replit workspace — opens Deployments panel." },
+                  { n: "2", label: "Choose Reserved VM or Autoscale", desc: "Reserved VM = always-on (recommended). Autoscale = pay per request." },
+                  { n: "3", label: "Set run command", desc: "Already pre-filled: pnpm --filter @workspace/api-server run start" },
+                  { n: "4", label: "Set environment variables", desc: "DATABASE_URL and SESSION_SECRET must be added in the Deployment env section — they copy from Replit Secrets automatically." },
+                  { n: "5", label: "Click Deploy", desc: "Replit builds, health-checks, and exposes app on content-automation-hub.replit.app." },
+                ].map(s => (
+                  <li key={s.n} className="flex gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-[#c9a84c]/20 border border-[#c9a84c]/30 text-[#c9a84c] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{s.n}</span>
+                    <div>
+                      <p className="text-xs text-white font-medium">{s.label}</p>
+                      <p className="text-[11px] text-slate-500">{s.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="space-y-3">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">After Deployment</p>
+              <ul className="space-y-2 text-xs">
+                {[
+                  { ok: true,  label: "All API routes live on /api/*" },
+                  { ok: true,  label: "Frontend served at content-automation-hub.replit.app/" },
+                  { ok: true,  label: "PostgreSQL database shared with dev (same DATABASE_URL)" },
+                  { ok: true,  label: "All credentials (SMTP, Drive, Meta) already in DB — no re-entry" },
+                  { ok: false, label: "Website snippet URL must use production domain — update 123 Reg snippet to https://content-automation-hub.replit.app/api/leads/intake" },
+                  { ok: false, label: "Google Drive OAuth redirect URI must be updated in GCP to match production domain" },
+                ].map((item, i) => (
+                  <li key={i} className={`flex gap-2 ${item.ok ? "text-slate-300" : "text-amber-300"}`}>
+                    <span className="shrink-0 mt-0.5">{item.ok ? "✓" : "⚠"}</span>
+                    <span className={item.ok ? "text-slate-400" : "text-amber-400/80"}>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="bg-[#071018] border border-[#1e293b] rounded-lg p-3 mt-2">
+                <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-1.5">Production lead intake URL</p>
+                <code className="text-xs text-[#c9a84c] font-mono break-all">https://content-automation-hub.replit.app/api/leads/intake</code>
+                <p className="text-[10px] text-slate-600 mt-1">Update the 123 Reg snippet with this URL after deploying.</p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "Total modules", value: modules.length, color: "text-white" },

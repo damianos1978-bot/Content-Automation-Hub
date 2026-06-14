@@ -128,15 +128,15 @@ export default function Dashboard() {
       : sys.intStates.smtp_gmail?.status === "pending" ? "partial"
       : "not_connected";
 
+  // Social: only backend (Meta API test) is authoritative.
+  // LinkedIn/Pinterest/YouTube/GBP are placeholder-UI only — no backend routes exist.
+  // localStorage dcore_integration_states is UI-preference only, never reflects real API state.
   const metaFromApi = apiStatus?.metaConfigured === true;
-  const socialConnectedCount = SOCIAL_IDS.filter(id => sys.intStates[id]?.status === "connected").length;
-  const socialStatus: SysStatus =
-    metaFromApi && socialConnectedCount >= SOCIAL_IDS.length ? "connected"
-    : (metaFromApi || socialConnectedCount > 0) ? "partial"
-    : "not_connected";
+  const socialStatus: SysStatus = metaFromApi ? "partial" : "not_connected";
+  // partial = Meta credentials saved & tested, but actual publish-to-feed is NOT implemented.
 
-  const gbpStatus: SysStatus =
-    sys.intStates.google_business?.status === "connected" ? "connected" : "not_connected";
+  // GBP: no backend routes exist. Placeholder UI only. Always not_connected until built.
+  const gbpStatus: SysStatus = "not_connected";
 
   const websiteStatus: SysStatus =
     apiStatus !== null
