@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { systemTokensTable } from "@workspace/db";
+import { publishToMeta, getPublishLog } from "../lib/metaPublisher";
 
 const router: IRouter = Router();
 
@@ -246,6 +247,87 @@ router.get("/meta/drafts", async (req, res): Promise<void> => {
     if (!rows.length) { res.json({ items: [] }); return; }
     res.json({ items: (rows[0].value as { items: object[] })?.items ?? [] });
   } catch { res.json({ items: [] }); }
+});
+
+// POST /api/meta/publish-facebook — post directly to Facebook Page feed
+router.post("/meta/publish-facebook", async (req, res): Promise<void> => {
+  const { message, projectId } = req.body as { message?: string; projectId?: number };
+  if (!message?.trim()) {
+    res.status(400).json({ ok: false, error: "message is required" });
+    return;
+  }
+  const result = await publishToMeta({
+    projectId: projectId ?? null,
+    facebookMessage: message.trim(),
+    instagramCaption: "",
+  });
+  if (result.credentialsMissing) {
+    res.status(400).json({
+      ok: false,
+      credentialsMissing: true,
+      error: "No Meta credentials configured. Go to Meta Connect and add App ID, Page ID, and Page Access Token.",
+    });
+    return;
+  }
+  if (result.facebook.skipped) {
+    res.status(400).json({ ok: false, error: result.facebook.skipped });
+    return;
+  }
+  if (!result.facebook.ok) {
+    res.status(400).json({ ok: false, error: result.facebook.error ?? "Facebook publish failed" });
+    return;
+  }
+  res.json({ ok: true, postId: result.facebook.postId, platform: "facebook" });
+});
+
+// POST /api/meta/publish-instagram — post to Instagram Business Account (requires imageUrl)
+router.post("/meta/publish-instagram", async (req, res): Promise<void> => {
+  const { caption, imageUrl, projectId } = req.body as {
+    caption?: string;
+    imageUrl?: string;
+    projectId?: number;
+  };
+  if (!imageUrl?.trim()) {
+    res.status(400).json({
+      ok: false,
+      error:
+        "imageUrl is required — Instagram API does not support text-only posts. Provide a public HTTPS image URL.",
+    });
+    return;
+  }
+  if (!caption?.trim()) {
+    res.status(400).json({ ok: false, error: "caption is required" });
+    return;
+  }
+  const result = await publishToMeta({
+    projectId: projectId ?? null,
+    facebookMessage: "",
+    instagramCaption: caption.trim(),
+    imageUrl: imageUrl.trim(),
+  });
+  if (result.credentialsMissing) {
+    res.status(400).json({
+      ok: false,
+      credentialsMissing: true,
+      error: "No Meta credentials configured.",
+    });
+    return;
+  }
+  if (result.instagram.skipped) {
+    res.status(400).json({ ok: false, error: result.instagram.skipped });
+    return;
+  }
+  if (!result.instagram.ok) {
+    res.status(400).json({ ok: false, error: result.instagram.error ?? "Instagram publish failed" });
+    return;
+  }
+  res.json({ ok: true, postId: result.instagram.postId, platform: "instagram" });
+});
+
+// GET /api/meta/publish-log — recent publish attempts (from DB)
+router.get("/meta/publish-log", async (_req, res): Promise<void> => {
+  const log = await getPublishLog();
+  res.json({ items: log, count: log.length });
 });
 
 export default router;

@@ -1,6 +1,7 @@
 import { and, eq, lte } from "drizzle-orm";
-import { db, projectsTable } from "@workspace/db";
+import { db, projectsTable, contentPacksTable } from "@workspace/db";
 import { logger } from "./logger";
+import { publishToMeta } from "./metaPublisher";
 
 export interface SchedulerEvent {
   ts: string;
@@ -41,16 +42,83 @@ export async function runSchedulerTick(): Promise<number> {
 
     for (const project of due) {
       try {
-        await db
-          .update(projectsTable)
-          .set({ status: "posted", updatedAt: new Date() })
-          .where(eq(projectsTable.id, project.id));
-        logEvent(`Published project #${project.id} (${project.projectType})`, project.id, "ok");
+        // Fetch the project's content pack
+        const packRows = await db
+          .select()
+          .from(contentPacksTable)
+          .where(eq(contentPacksTable.projectId, project.id))
+          .limit(1);
+        const pack = packRows[0] ?? null;
+
+        if (!pack || (!pack.facebook.trim() && !pack.instagram.trim())) {
+          // No content pack or empty content — mark posted (nothing to publish externally)
+          await db
+            .update(projectsTable)
+            .set({ status: "posted", postedAt: now, updatedAt: new Date() })
+            .where(eq(projectsTable.id, project.id));
+          logEvent(
+            `Project #${project.id} (${project.projectType}) — posted (no content pack)`,
+            project.id,
+            "info",
+          );
+          processed++;
+          processedTotal++;
+          continue;
+        }
+
+        // Attempt Meta publish (Facebook + Instagram if imageUrl available)
+        const publishResult = await publishToMeta({
+          projectId: project.id,
+          facebookMessage: pack.facebook,
+          instagramCaption: pack.instagram,
+          // imageUrl: not available in scheduler — project.mediaFiles contains filenames only,
+          // not hosted URLs. Instagram will be skipped with "no_image" log entry.
+        });
+
+        if (publishResult.credentialsMissing) {
+          // No Meta credentials — mark posted (no external publish attempted, original behaviour)
+          await db
+            .update(projectsTable)
+            .set({ status: "posted", postedAt: now, updatedAt: new Date() })
+            .where(eq(projectsTable.id, project.id));
+          logEvent(
+            `Project #${project.id} (${project.projectType}) — posted (no Meta credentials, no external publish)`,
+            project.id,
+            "info",
+          );
+        } else if (publishResult.facebook.ok) {
+          await db
+            .update(projectsTable)
+            .set({ status: "posted", postedAt: now, updatedAt: new Date() })
+            .where(eq(projectsTable.id, project.id));
+          const igNote = publishResult.instagram.ok
+            ? ` · Instagram ✓ ${publishResult.instagram.postId ?? ""}`
+            : publishResult.instagram.skipped
+              ? ` · Instagram skipped (${publishResult.instagram.skipped})`
+              : ` · Instagram failed: ${publishResult.instagram.error ?? "unknown"}`;
+          logEvent(
+            `Project #${project.id} (${project.projectType}) — Facebook ✓ post ${publishResult.facebook.postId ?? "?"}${igNote}`,
+            project.id,
+            "ok",
+          );
+        } else {
+          // Credentials exist but Facebook publish failed — mark as failed for visibility
+          await db
+            .update(projectsTable)
+            .set({ status: "failed", updatedAt: new Date() })
+            .where(eq(projectsTable.id, project.id));
+          logEvent(
+            `Project #${project.id} (${project.projectType}) — Facebook publish FAILED: ${publishResult.facebook.error ?? publishResult.facebook.skipped ?? "unknown"}`,
+            project.id,
+            "error",
+          );
+        }
+
         processed++;
         processedTotal++;
       } catch (err) {
         logEvent(
-          `Failed to publish project #${project.id}: ${err instanceof Error ? err.message : "unknown"}`,
+          `Failed to process project #${project.id}: ${err instanceof Error ? err.message : "unknown"}`,
           project.id,
           "error",
         );
