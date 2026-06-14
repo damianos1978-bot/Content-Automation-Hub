@@ -527,7 +527,7 @@ document.querySelector('form').addEventListener('submit', async function(e) {
             </div>
             {loading ? <Loader2 className="w-4 h-4 animate-spin text-slate-600" /> : (
               metaStatus?.status === "ready_for_publishing"
-                ? <Badge className="bg-green-900/40 text-green-400 border-green-700/40 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Meta Ready</Badge>
+                ? <Badge className="bg-amber-900/40 text-amber-300 border-amber-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Credentials only — publish not built</Badge>
                 : metaStatus?.status === "requires_api_approval"
                   ? <Badge className="bg-orange-900/40 text-orange-400 border-orange-700/40 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Missing permissions</Badge>
                   : metaStatus?.configured
@@ -599,33 +599,34 @@ document.querySelector('form').addEventListener('submit', async function(e) {
                 </div>
               )}
 
-              {/* Ready state */}
+              {/* Ready state — credentials tested, but publish not wired up */}
               {metaStatus?.status === "ready_for_publishing" && (
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-green-900/15 border border-green-700/30">
-                  <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
-                  <p className="text-green-300 text-xs font-medium">Meta API ready — token valid, page and Instagram accessible</p>
+                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-900/15 border border-amber-700/30">
+                  <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-amber-300 text-xs font-semibold">Credentials valid &amp; tested</p>
+                    <p className="text-amber-400/70 text-[10px] mt-0.5">Token, page, and Instagram are accessible. However, posting to the Facebook feed or Instagram is <strong>not yet implemented</strong> — the publish API (POST /feed, POST /media_publish) has not been built. Use the draft queue for manual review.</p>
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Other platforms */}
             <div className="mt-4 pt-3 border-t border-[#1e293b]">
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-2">Other platforms — API approval required</p>
-              <div className="space-y-2">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-2">Other platforms — placeholder only, no backend code built</p>
+              <div className="space-y-1.5">
                 {[
-                  { name: "LinkedIn", url: "https://www.linkedin.com/developers/apps/new", note: "Create app → request r_organization_social → submit for review" },
-                  { name: "Pinterest", url: "https://developers.pinterest.com/", note: "Create app → request write access → submit for review" },
-                  { name: "YouTube", url: "https://console.cloud.google.com/", note: "Enable YouTube Data API v3 in GCP → request youtube.upload scope" },
+                  { name: "LinkedIn", note: "No backend code. Placeholder UI only. Requires separate LinkedIn Developer App + OAuth + API review." },
+                  { name: "Pinterest", note: "No backend code. Placeholder UI only. Requires Pinterest Developer App + OAuth + API review." },
+                  { name: "YouTube", note: "No backend code. Placeholder UI only. Requires Google Cloud OAuth app + youtube.upload scope." },
+                  { name: "WhatsApp", note: "Not in scope. Not implemented. No UI or backend exists." },
                 ].map(p => (
-                  <div key={p.name} className="flex items-start gap-3 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+                  <div key={p.name} className="flex items-start gap-2 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+                    <span className="text-slate-600 text-[10px] font-bold mt-0.5 shrink-0">✗</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-slate-400">{p.name}</p>
-                      <p className="text-[10px] text-slate-600 mt-0.5">{p.note}</p>
+                      <p className="text-xs font-medium text-slate-500">{p.name}</p>
+                      <p className="text-[10px] text-slate-700 mt-0.5">{p.note}</p>
                     </div>
-                    <a href={p.url} target="_blank" rel="noreferrer"
-                      className="text-[10px] text-blue-400 hover:underline shrink-0 flex items-center gap-0.5">
-                      Open <ExternalLink className="w-2.5 h-2.5 ml-0.5" />
-                    </a>
                   </div>
                 ))}
               </div>
@@ -645,26 +646,30 @@ document.querySelector('form').addEventListener('submit', async function(e) {
               <p className="text-sm font-semibold text-white">Google Business Profile</p>
               <p className="text-xs text-slate-500">Post project updates to your GBP listing</p>
             </div>
-            <Badge className="bg-slate-700/40 text-slate-400 border-slate-600/40 text-[10px]">Requires API access</Badge>
+            <Badge className="bg-slate-700/40 text-slate-500 border-slate-700/40 text-[10px]">Not implemented — placeholder only</Badge>
             {open === "gbp" ? <ChevronUp className="w-4 h-4 text-slate-500 ml-2 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-500 ml-2 shrink-0" />}
           </div>
         </button>
 
         {open === "gbp" && (
           <CardContent className="px-4 pb-5 pt-0 border-t border-[#1e293b]">
-            <p className="text-xs text-slate-500 pt-3 mb-3">
-              GBP posts are generated in every content pack. Direct posting requires Google Business Profile API access, which requires a verified GBP listing and approval from Google.
-            </p>
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-slate-800/30 border border-slate-700/30 mt-3 mb-3">
+              <AlertCircle className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-slate-400 text-xs font-semibold">Placeholder only — no backend code exists</p>
+                <p className="text-slate-600 text-[10px] mt-0.5">GBP content is included in every generated content pack, but direct posting via API is not implemented. This section is a reference for when backend work is added.</p>
+              </div>
+            </div>
             <div className="space-y-2">
               {[
                 { step: "1", text: "Verify your listing at business.google.com", url: "https://business.google.com" },
                 { step: "2", text: "Enable My Business API in Google Cloud Console", url: "https://console.cloud.google.com/apis/library/mybusiness.googleapis.com" },
                 { step: "3", text: "Use the same OAuth client already set up for Google Drive — add GBP scope", url: null },
-                { step: "4", text: "Add backend routes for GBP posting (backend work required)", url: null },
+                { step: "4", text: "Build backend routes for GBP posting (Replit work required — not yet done)", url: null },
               ].map(s => (
                 <div key={s.step} className="flex items-start gap-3 bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2.5">
                   <span className="w-5 h-5 rounded-full bg-[#1e293b] text-slate-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{s.step}</span>
-                  <p className="text-xs text-slate-400 flex-1">{s.text}</p>
+                  <p className="text-xs text-slate-500 flex-1">{s.text}</p>
                   {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="text-[11px] text-blue-400 hover:underline shrink-0 flex items-center gap-0.5 mt-0.5">Open <ExternalLink className="w-3 h-3 ml-0.5" /></a>}
                 </div>
               ))}

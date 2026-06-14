@@ -88,9 +88,9 @@ export default function DeploymentStatusPage() {
       label: "Publication Scheduler",
       icon: Clock,
       group: "operational",
-      status: api.scheduler?.running ? "ok" : "error",
+      status: api.scheduler?.running ? "partial" : "error",
       detail: api.scheduler
-        ? `Running every 60s. Total published: ${api.scheduler.processedTotal}. Pending now: ${api.scheduler.pendingNow}. Last run: ${api.scheduler.lastRun ? new Date(api.scheduler.lastRun).toLocaleTimeString("en-GB") : "—"}`
+        ? `Running every 60s. Processed: ${api.scheduler.processedTotal} project(s) (DB status → 'posted'). Pending now: ${api.scheduler.pendingNow}. Last run: ${api.scheduler.lastRun ? new Date(api.scheduler.lastRun).toLocaleTimeString("en-GB") : "—"}. ⚠ Scheduler updates DB status only — it does NOT call any external API (no Facebook, no Instagram, no email). Real auto-publish requires additional backend work.`
         : "Checking…",
     },
     {
@@ -126,14 +126,22 @@ export default function DeploymentStatusPage() {
       actionHref: "/quick-setup",
     },
     {
-      id: "social",
-      label: "Social Media Publishing",
+      id: "meta",
+      label: "Meta — Facebook & Instagram",
+      icon: Share2,
+      group: "needs_secrets",
+      status: "partial",
+      detail: "Credentials form built (App ID, App Secret, Page ID, Instagram ID, long-lived token). Graph API token test, page test, and Instagram test all implemented. Token expiry + permission table live. ⚠ Actual POST to Facebook feed / Instagram media_publish is NOT implemented — draft queue saves to DB only. Awaiting: user API credentials via /meta-connect.",
+      action: "Configure in Meta Connect →",
+      actionHref: "/meta-connect",
+    },
+    {
+      id: "social_other",
+      label: "LinkedIn · Pinterest · YouTube · WhatsApp",
       icon: Share2,
       group: "external_blocked",
       status: "error",
-      detail: "Facebook, Instagram, LinkedIn, Pinterest, YouTube — content packs generated, but posting requires approved developer API apps on each platform. No backend publishing routes exist yet.",
-      action: "View Setup Guide",
-      actionHref: "/setup-guide",
+      detail: "Placeholder UI only. No backend routes, no OAuth flow, no publish API exists for any of these platforms. WhatsApp is not in scope. Each requires a separate approved developer app + platform API review.",
     },
     {
       id: "gbp",
@@ -141,9 +149,7 @@ export default function DeploymentStatusPage() {
       icon: Globe,
       group: "external_blocked",
       status: "error",
-      detail: "GBP posting requires Google Business Profile API access + verified account. No backend routes exist yet.",
-      action: "View Setup Guide",
-      actionHref: "/setup-guide",
+      detail: "Placeholder UI only. No backend routes exist. GBP posting requires Google Business Profile API access, verified listing, and additional backend code.",
     },
   ];
 
@@ -238,35 +244,40 @@ export default function DeploymentStatusPage() {
 
       <Card className="bg-[#0f1f3d] border-[#1e293b]">
         <CardContent className="p-4">
-          <p className="text-xs font-semibold text-slate-300 mb-3">What requires your action vs what is blocked permanently</p>
+          <p className="text-xs font-semibold text-slate-300 mb-4">Summary — what is Replit code, what needs your credentials, what is not built</p>
           <div className="grid sm:grid-cols-3 gap-4 text-xs">
-            <div>
-              <p className="text-green-400 font-semibold mb-2">✓ Working now</p>
-              <ul className="space-y-1 text-slate-400">
+            <div className="bg-green-900/10 border border-green-700/20 rounded-xl p-3">
+              <p className="text-green-400 font-bold mb-2">✓ Replit code ready</p>
+              <ul className="space-y-1.5 text-slate-400">
                 <li>Content pipeline & project management</li>
                 <li>PDF estimates (all 12 project types)</li>
-                <li>Publication scheduler (60s interval)</li>
-                <li>Lead Intake → CRM (website form snippet ready)</li>
-                <li>Email / SMTP — gotowy, czeka na App Password w Quick Setup</li>
-                <li>Google Drive OAuth — gotowy, czeka na Client ID + Secret w Quick Setup</li>
+                <li>Scheduler engine (60s tick, DB status update)</li>
+                <li>Lead Intake API → CRM</li>
+                <li>Email Campaigns (SMTP send logic)</li>
+                <li>Google Drive OAuth flow</li>
+                <li>Meta credentials form + Graph API tests</li>
+                <li>CRM, Planning Leads, Letters, Brand Assets</li>
               </ul>
             </div>
-            <div>
-              <p className="text-amber-400 font-semibold mb-2">⚡ Wymagane dane od użytkownika</p>
-              <ul className="space-y-1 text-slate-400">
-                <li>→ <strong className="text-slate-300">Quick Setup → SMTP Email</strong>: host, email, App Password</li>
-                <li>→ <strong className="text-slate-300">Quick Setup → Google Drive</strong>: Client ID + Client Secret z GCP</li>
-                <li>Wszystko zapisuje się do bazy danych — żadnych Replit Secrets</li>
+            <div className="bg-amber-900/10 border border-amber-700/20 rounded-xl p-3">
+              <p className="text-amber-400 font-bold mb-2">⏳ Requires your credentials</p>
+              <ul className="space-y-1.5 text-slate-400">
+                <li><strong className="text-slate-300">SMTP</strong> — Gmail App Password (Quick Setup)</li>
+                <li><strong className="text-slate-300">Google Drive</strong> — OAuth Client ID + Secret (Quick Setup)</li>
+                <li><strong className="text-slate-300">Meta/Facebook/Instagram</strong> — App ID, App Secret, Page ID, Instagram ID, long-lived token (/meta-connect)</li>
+                <li className="text-slate-500 text-[10px] pt-1">All credentials save to PostgreSQL — no Replit Secrets needed</li>
               </ul>
             </div>
-            <div>
-              <p className="text-slate-500 font-semibold mb-2">✗ Blocked by external platforms</p>
-              <ul className="space-y-1 text-slate-500">
-                <li>Facebook / Instagram — requires approved Business App</li>
-                <li>LinkedIn — requires approved company app</li>
-                <li>Pinterest — requires approved developer account</li>
-                <li>YouTube — requires OAuth + channel ownership</li>
-                <li>Google Business — requires GBP API access + verified listing</li>
+            <div className="bg-slate-900/30 border border-slate-700/20 rounded-xl p-3">
+              <p className="text-slate-500 font-bold mb-2">✗ Not implemented in Replit code</p>
+              <ul className="space-y-1.5 text-slate-500">
+                <li>Facebook / Instagram auto-publish (POST to feed/media)</li>
+                <li>Scheduler → social media publish trigger</li>
+                <li>LinkedIn (placeholder UI only)</li>
+                <li>Pinterest (placeholder UI only)</li>
+                <li>YouTube (placeholder UI only)</li>
+                <li>Google Business Profile (placeholder UI only)</li>
+                <li>WhatsApp (not in scope)</li>
               </ul>
             </div>
           </div>
