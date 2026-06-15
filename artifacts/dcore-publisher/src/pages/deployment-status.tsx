@@ -88,9 +88,9 @@ export default function DeploymentStatusPage() {
       label: "Publication Scheduler",
       icon: Clock,
       group: "operational",
-      status: api.scheduler?.running ? "partial" : "error",
+      status: api.scheduler?.running ? "ok" : "error",
       detail: api.scheduler
-        ? `Running every 60s. Processed: ${api.scheduler.processedTotal} project(s) (DB status → 'posted'). Pending now: ${api.scheduler.pendingNow}. Last run: ${api.scheduler.lastRun ? new Date(api.scheduler.lastRun).toLocaleTimeString("en-GB") : "—"}. ⚠ Scheduler updates DB status only — it does NOT call any external API (no Facebook, no Instagram, no email). Real auto-publish requires additional backend work.`
+        ? `Running every 60s. Tick #${(api.scheduler as unknown as { runCount: number }).runCount ?? "—"} · Processed: ${api.scheduler.processedTotal} · Pending now: ${api.scheduler.pendingNow}. Last run: ${api.scheduler.lastRun ? new Date(api.scheduler.lastRun).toLocaleTimeString("en-GB") : "—"}. When Meta credentials are present the scheduler calls the Graph API and sets status → posted (success) or failed (API error). Without credentials: status → posted (DB-only, no external call).`
         : "Checking…",
     },
     {
@@ -131,7 +131,7 @@ export default function DeploymentStatusPage() {
       icon: Share2,
       group: "needs_secrets",
       status: "partial",
-      detail: "Credentials form built (App ID, App Secret, Page ID, Instagram ID, long-lived token). Graph API token test, page test, and Instagram test all implemented. Token expiry + permission table live. ⚠ Actual POST to Facebook feed / Instagram media_publish is NOT implemented — draft queue saves to DB only. Awaiting: user API credentials via /meta-connect.",
+      detail: "Credentials form, token test, page test, and Instagram test all built. POST /api/meta/publish-facebook (Page feed) and POST /api/meta/publish-instagram (container → media_publish) implemented and live. Scheduler calls both on schedule. Publish audit log stored in DB (GET /api/meta/publish-log). Instagram requires a public image URL — text-only posts not supported by the API. Awaiting: user credentials via /meta-connect.",
       action: "Configure in Meta Connect →",
       actionHref: "/meta-connect",
     },
@@ -306,33 +306,37 @@ export default function DeploymentStatusPage() {
               <ul className="space-y-1.5 text-slate-400">
                 <li>Content pipeline & project management</li>
                 <li>PDF estimates (all 12 project types)</li>
-                <li>Scheduler engine (60s tick, DB status update)</li>
-                <li>Lead Intake API → CRM</li>
+                <li>Scheduler — 60s tick, Meta API hook, posted/failed status</li>
+                <li>Lead Intake API → CRM (CORS-enabled)</li>
                 <li>Email Campaigns (SMTP send logic)</li>
                 <li>Google Drive OAuth flow</li>
-                <li>Meta credentials form + Graph API tests</li>
+                <li>Meta credentials, Graph API tests</li>
+                <li><strong className="text-slate-300">Facebook publish</strong> — POST /api/meta/publish-facebook ✓</li>
+                <li><strong className="text-slate-300">Instagram publish</strong> — POST /api/meta/publish-instagram ✓ (requires image URL)</li>
+                <li>Publish audit log — GET /api/meta/publish-log ✓</li>
                 <li>CRM, Planning Leads, Letters, Brand Assets</li>
+                <li>Project Log / live status page</li>
               </ul>
             </div>
             <div className="bg-amber-900/10 border border-amber-700/20 rounded-xl p-3">
               <p className="text-amber-400 font-bold mb-2">⏳ Requires your credentials</p>
               <ul className="space-y-1.5 text-slate-400">
-                <li><strong className="text-slate-300">SMTP</strong> — Gmail App Password (Quick Setup)</li>
-                <li><strong className="text-slate-300">Google Drive</strong> — OAuth Client ID + Secret (Quick Setup)</li>
-                <li><strong className="text-slate-300">Meta/Facebook/Instagram</strong> — App ID, App Secret, Page ID, Instagram ID, long-lived token (/meta-connect)</li>
-                <li className="text-slate-500 text-[10px] pt-1">All credentials save to PostgreSQL — no Replit Secrets needed</li>
+                <li><strong className="text-slate-300">Meta</strong> — App ID, Secret, Page ID, Token, IG ID → <a href="/meta-connect" className="text-[#c9a84c] hover:underline">Meta Connect</a></li>
+                <li><strong className="text-slate-300">SMTP</strong> — Gmail App Password → <a href="/quick-setup" className="text-[#c9a84c] hover:underline">Quick Setup</a></li>
+                <li><strong className="text-slate-300">Google Drive</strong> — GCP Client ID + Secret → <a href="/quick-setup" className="text-[#c9a84c] hover:underline">Quick Setup</a></li>
+                <li><strong className="text-slate-300">Deploy</strong> — Click Publish → Reserved VM in Replit UI</li>
+                <li className="text-slate-500 text-[10px] pt-1">All credentials save to PostgreSQL — survive deployment without re-entry</li>
               </ul>
             </div>
             <div className="bg-slate-900/30 border border-slate-700/20 rounded-xl p-3">
-              <p className="text-slate-500 font-bold mb-2">✗ Not implemented in Replit code</p>
+              <p className="text-slate-500 font-bold mb-2">◦ Not yet built (Replit can add)</p>
               <ul className="space-y-1.5 text-slate-500">
-                <li>Facebook / Instagram auto-publish (POST to feed/media)</li>
-                <li>Scheduler → social media publish trigger</li>
-                <li>LinkedIn (placeholder UI only)</li>
-                <li>Pinterest (placeholder UI only)</li>
-                <li>YouTube (placeholder UI only)</li>
-                <li>Google Business Profile (placeholder UI only)</li>
-                <li>WhatsApp (not in scope)</li>
+                <li>Object storage → hosted image URLs (Instagram in scheduler)</li>
+                <li>LinkedIn OAuth + publish route</li>
+                <li>Pinterest OAuth + publish route</li>
+                <li>YouTube Data API upload</li>
+                <li>Google Business Profile API</li>
+                <li className="text-[10px] pt-1">WhatsApp — not in scope</li>
               </ul>
             </div>
           </div>
