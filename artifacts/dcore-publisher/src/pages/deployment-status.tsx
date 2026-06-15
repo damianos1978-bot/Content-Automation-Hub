@@ -244,6 +244,134 @@ export default function DeploymentStatusPage() {
         ))}
       </div>
 
+      {/* ── Pre-Deploy Checklist ── */}
+      <Card className="bg-[#071018] border-[#c9a84c]/30">
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Check className="w-4 h-4 text-[#c9a84c]" />
+            <p className="text-sm font-bold text-white">Pre-Deploy Checklist — Reserved VM</p>
+            <span className="ml-auto text-[10px] text-slate-500 font-mono">content-automation-hub.replit.app</span>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-5">
+
+            {/* Column 1 — Replit-side: all done */}
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold text-green-400 uppercase tracking-widest mb-2">✓ Replit — Done</p>
+              {[
+                { label: "API Server workflow",         detail: "Express 5 · port 8080 · running" },
+                { label: "Web/Publisher workflow",      detail: "React+Vite · port 22830 · running" },
+                { label: "Health check endpoint",       detail: "GET /api/healthz → 200 ok" },
+                { label: "Production run command",      detail: "node --enable-source-maps dist/index.mjs" },
+                { label: "Production build script",     detail: "pnpm --filter @workspace/api-server run build" },
+                { label: "Frontend static build",       detail: "SPA → dist/public · / rewrite configured" },
+                { label: "DATABASE_URL in Secrets",     detail: "Copies to deployment automatically" },
+                { label: "SESSION_SECRET in Secrets",   detail: "Copies to deployment automatically" },
+                { label: "Content pipeline",            detail: "All 12 project types · PDF estimates" },
+                { label: "Scheduler",                   detail: "60s tick · Meta API hook · DB status" },
+                { label: "Facebook publish route",      detail: "POST /api/meta/publish-facebook ✓" },
+                { label: "Instagram publish route",     detail: "POST /api/meta/publish-instagram ✓" },
+                { label: "Publish audit log",           detail: "GET /api/meta/publish-log ✓" },
+                { label: "Lead Intake / CRM",           detail: "POST /api/leads/intake · CORS enabled" },
+                { label: "Email campaigns scaffold",    detail: "SMTP logic ready · awaits credentials" },
+                { label: "Google Drive scaffold",       detail: "OAuth flow ready · awaits credentials" },
+                { label: "CRM · Letters · Estimator",   detail: "Brand Assets · Planning Leads · all live" },
+              ].map(item => (
+                <div key={item.label} className="flex gap-2 items-start">
+                  <Check className="w-3 h-3 text-green-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[11px] text-slate-200 font-medium leading-tight">{item.label}</p>
+                    <p className="text-[10px] text-slate-500 leading-tight">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Column 2 — User action required before/after deploy */}
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-2">⚠ You — Action Required</p>
+              <p className="text-[10px] text-slate-500 mb-3 font-semibold uppercase tracking-wider">Before deploying</p>
+              {[
+                {
+                  label: "Meta credentials",
+                  detail: "App ID · App Secret · Page ID · Instagram Account ID · Long-lived token",
+                  href: "/meta-connect",
+                  cta: "Open Meta Connect →",
+                },
+                {
+                  label: "SMTP email",
+                  detail: "Gmail App Password (or other SMTP host). Saves to PostgreSQL.",
+                  href: "/quick-setup",
+                  cta: "Open Quick Setup →",
+                },
+                {
+                  label: "Google Drive OAuth",
+                  detail: "GCP Client ID + Client Secret. Redirect URI shown in Quick Setup.",
+                  href: "/quick-setup",
+                  cta: "Open Quick Setup →",
+                },
+              ].map(item => (
+                <div key={item.label} className="bg-amber-900/10 border border-amber-700/20 rounded-lg p-2.5 space-y-1">
+                  <p className="text-[11px] text-amber-300 font-semibold">{item.label}</p>
+                  <p className="text-[10px] text-slate-400 leading-snug">{item.detail}</p>
+                  <a href={item.href} className="text-[10px] text-[#c9a84c] hover:underline font-medium">{item.cta}</a>
+                </div>
+              ))}
+              <p className="text-[10px] text-slate-500 mt-4 mb-2 font-semibold uppercase tracking-wider">After deploying</p>
+              {[
+                {
+                  label: "Update 123 Reg website snippet",
+                  detail: "Change the form action URL to:",
+                  code: "https://content-automation-hub.replit.app/api/leads/intake",
+                },
+                {
+                  label: "Update Google Cloud Console",
+                  detail: "Add production domain to OAuth 2.0 Authorised redirect URIs:",
+                  code: "https://content-automation-hub.replit.app/api/gdrive/callback",
+                },
+              ].map(item => (
+                <div key={item.label} className="bg-slate-900/40 border border-slate-700/30 rounded-lg p-2.5 space-y-1">
+                  <p className="text-[11px] text-slate-300 font-semibold">{item.label}</p>
+                  <p className="text-[10px] text-slate-500 leading-snug">{item.detail}</p>
+                  <code className="text-[10px] text-[#c9a84c] font-mono break-all block">{item.code}</code>
+                </div>
+              ))}
+            </div>
+
+            {/* Column 3 — The deploy click itself */}
+            <div className="space-y-3">
+              <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2">▶ Deploy — Manual Click Required</p>
+              <div className="bg-blue-900/10 border border-blue-700/20 rounded-xl p-3 space-y-3">
+                <p className="text-xs text-slate-300">
+                  Replit cannot click Deploy on your behalf. This is a manual step in the Replit UI — no code change needed.
+                </p>
+                <ol className="space-y-2.5">
+                  {[
+                    { n: "1", t: "Click Deploy", d: "Blue button · top-right of the Replit workspace" },
+                    { n: "2", t: "Choose Reserved VM", d: "Always-on · recommended for a production API" },
+                    { n: "3", t: "Run command", d: "Pre-filled: node --enable-source-maps artifacts/api-server/dist/index.mjs" },
+                    { n: "4", t: "Env vars", d: "DATABASE_URL + SESSION_SECRET auto-copy from Replit Secrets" },
+                    { n: "5", t: "Click Deploy", d: "Replit builds · health-checks /api/healthz · goes live" },
+                  ].map(s => (
+                    <li key={s.n} className="flex gap-2.5 items-start">
+                      <span className="w-5 h-5 rounded-full bg-blue-900/40 border border-blue-700/40 text-blue-300 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{s.n}</span>
+                      <div>
+                        <p className="text-[11px] text-white font-semibold leading-tight">{s.t}</p>
+                        <p className="text-[10px] text-slate-500 leading-tight">{s.d}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <div className="border-t border-blue-700/20 pt-3 mt-1">
+                  <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-1">All credentials survive deploy</p>
+                  <p className="text-[10px] text-slate-600">SMTP · Google Drive · Meta tokens are stored in PostgreSQL and shared between dev and production — no re-entry after deploy.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </CardContent>
+      </Card>
+
       {groups.map(({ key, items }) => {
         const conf = GROUP_CONF[key];
         return (
