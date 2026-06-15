@@ -28,6 +28,7 @@ import DeploymentStatusPage from "@/pages/deployment-status";
 import SmtpSettingsPage from "@/pages/smtp-settings";
 import QuickSetupPage from "@/pages/quick-setup";
 import MetaConnectPage from "@/pages/meta-connect";
+import ProjectLogPage from "@/pages/project-log";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -68,6 +69,7 @@ function Router() {
         <Route path="/smtp-settings" component={SmtpSettingsPage} />
         <Route path="/quick-setup" component={QuickSetupPage} />
         <Route path="/meta-connect" component={MetaConnectPage} />
+        <Route path="/project-log" component={ProjectLogPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
