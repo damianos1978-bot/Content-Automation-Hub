@@ -129,11 +129,16 @@ export default function Dashboard() {
       : "not_connected";
 
   // Social: only backend (Meta API test) is authoritative.
-  // LinkedIn/Pinterest/YouTube/GBP are placeholder-UI only — no backend routes exist.
+  // Facebook + Instagram publish routes ARE implemented and live:
+  //   POST /api/meta/publish-facebook  → Page feed
+  //   POST /api/meta/publish-instagram → container → media_publish
+  //   Scheduler calls both every 60s when credentials are present.
+  // LinkedIn/Pinterest/YouTube/GBP are placeholder-UI only — no backend routes exist yet.
   // localStorage dcore_integration_states is UI-preference only, never reflects real API state.
   const metaFromApi = apiStatus?.metaConfigured === true;
+  // partial  = Meta credentials saved — scheduler calling Graph API automatically
+  // not_connected = no credentials yet — add in /meta-connect to activate FB+IG auto-publish
   const socialStatus: SysStatus = metaFromApi ? "partial" : "not_connected";
-  // partial = Meta credentials saved & tested, but actual publish-to-feed is NOT implemented.
 
   // GBP: no backend routes exist. Placeholder UI only. Always not_connected until built.
   const gbpStatus: SysStatus = "not_connected";
@@ -157,7 +162,7 @@ export default function Dashboard() {
     { id: "estimator",  label: "Estimator",            desc: "Quotes & cost breakdowns",       status: "operational",  href: "/estimator" },
     { id: "drive",      label: "Google Drive",         desc: "Photo import pipeline",          status: driveStatus,    href: "/google-drive" },
     { id: "email",      label: "Email / SMTP",         desc: "Campaigns & outreach",           status: emailStatus,    href: "/quick-setup" },
-    { id: "social",     label: "Social Media",         desc: "Meta credentials · FB · IG",     status: socialStatus,   href: "/meta-connect" },
+    { id: "social",     label: "Social Media",         desc: metaFromApi ? "Meta active · FB+IG scheduler live" : "FB+IG routes live · add credentials", status: socialStatus,   href: "/meta-connect" },
     { id: "gbp",        label: "Google Business",      desc: "GBP posts & reviews",            status: gbpStatus,      href: "/deployment-status" },
     { id: "branding",   label: "Brand Assets",         desc: "Logo & colour palette",          status: brandingStatus, href: "/brand-assets" },
   ];
@@ -178,7 +183,7 @@ export default function Dashboard() {
   if (gbpStatus === "not_connected")
     nextActions.push({ priority: "medium", label: "Google Business Profile",                 action: "Wymaga GBP API access + zweryfikowanego konta — brak kodu", href: "/deployment-status" });
   if (socialStatus === "not_connected")
-    nextActions.push({ priority: "low",    label: "Social media publishing",                 action: "Wymaga zatwierdzonych aplikacji na każdej platformie osobno", href: "/deployment-status" });
+    nextActions.push({ priority: "low",    label: "Social media — FB + IG auto-publish",     action: "Wpisz credentials Meta w /meta-connect → scheduler aktywuje się automatycznie", href: "/meta-connect" });
 
   const wizardDone = WIZARD_STEPS.filter(s => sys.bridge.checklist?.[s.id]).length;
 

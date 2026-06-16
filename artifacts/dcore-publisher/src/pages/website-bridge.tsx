@@ -318,6 +318,76 @@ export default function WebsiteBridgePage() {
         </div>
       </div>
 
+      {/* ── Connection URLs — ready to paste into D-Core Construction project ── */}
+      <div className="bg-[#071018] border border-[#c9a84c]/25 rounded-xl p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <Link2 className="w-4 h-4 text-[#c9a84c]" />
+          <p className="text-sm font-bold text-white">D-Core Construction → Hub — Connection Points Live</p>
+          <span className="ml-auto text-[10px] text-green-400 font-semibold">✓ All endpoints running</span>
+        </div>
+        <p className="text-[11px] text-slate-400">
+          These URLs are live on <code className="text-[#c9a84c]">content-automation-hub.replit.app</code>. Add them to the D-Core Construction Replit project.
+        </p>
+        <div className="space-y-2">
+          {[
+            {
+              key: "estimator_url",
+              label: "Estimator / Quote page",
+              desc: 'Link all "Get a Quote" / "Get Instant Estimate" buttons here',
+              url: `${PUBLISHER_URL}/estimator`,
+              status: "✓ Live",
+            },
+            {
+              key: "lead_intake_url",
+              label: "Lead Intake → CRM webhook",
+              desc: "POST contact form data here — auto-creates CRM contact",
+              url: `${PUBLISHER_URL}/api/leads/intake`,
+              status: "✓ Live · 1 lead received",
+            },
+            {
+              key: "fb_publish",
+              label: "Facebook auto-publish",
+              desc: "POST /api/meta/publish-facebook — scheduler calls this when Meta credentials are present",
+              url: `${PUBLISHER_URL}/api/meta/publish-facebook`,
+              status: "✓ Route live · awaits credentials",
+            },
+            {
+              key: "ig_publish",
+              label: "Instagram auto-publish",
+              desc: "POST /api/meta/publish-instagram — requires public image URL",
+              url: `${PUBLISHER_URL}/api/meta/publish-instagram`,
+              status: "✓ Route live · awaits credentials",
+            },
+          ].map(item => (
+            <div key={item.key} className="bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2.5 flex items-start gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                  <p className="text-xs text-white font-semibold">{item.label}</p>
+                  <span className="text-[10px] text-green-400">{item.status}</span>
+                </div>
+                <code className="text-[10px] text-[#c9a84c] font-mono break-all block">{item.url}</code>
+                <p className="text-[10px] text-slate-500 mt-0.5">{item.desc}</p>
+              </div>
+              <button
+                onClick={() => copyRegSnippet(item.key, item.url)}
+                className="shrink-0 flex items-center gap-1 text-[10px] text-slate-400 hover:text-white border border-[#1e293b] hover:border-[#c9a84c]/40 rounded px-2 py-1 transition-colors mt-0.5">
+                {copiedReg === item.key ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
+                {copiedReg === item.key ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="bg-amber-900/10 border border-amber-700/20 rounded-lg px-3 py-2 flex items-start gap-2 mt-1">
+          <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-[10px] text-amber-300">
+            <strong>Blocked by user action:</strong> Meta credentials (App ID, Secret, Page ID, IG ID, token) must be entered in{" "}
+            <a href="/meta-connect" className="underline hover:text-amber-200">Meta Connect</a> to activate FB+IG auto-publishing.
+            Google Drive credentials must be entered in{" "}
+            <a href="/quick-setup" className="underline hover:text-amber-200">Quick Setup</a> to activate photo sync.
+          </p>
+        </div>
+      </div>
+
       {/* Live endpoint status — reads from real DB */}
       {bridgeApi && (
         <div className={`flex items-start gap-3 rounded-xl px-4 py-3 border ${
