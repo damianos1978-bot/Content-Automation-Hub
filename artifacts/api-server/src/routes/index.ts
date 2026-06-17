@@ -13,6 +13,7 @@ import gdriveRouter from "./gdrive";
 import schedulerRouter from "./scheduler";
 import brandAssetsRouter from "./brand-assets";
 import metaRouter from "./meta";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(gdriveRouter);
 router.use(schedulerRouter);
 router.use(brandAssetsRouter);
 router.use(metaRouter);
+router.use(aiRouter);
 
 export default router;

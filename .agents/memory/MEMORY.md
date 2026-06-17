@@ -5,3 +5,4 @@
 - [SMTP email config](smtp-config.md) — getSmtpConfig()/createSmtpTransporter() in routes/email.ts; uses SMTP_HOST/PORT(default 587)/USER/PASS/FROM env vars; tls.rejectUnauthorized=false for compatibility
 - [Google Drive OAuth flow](gdrive-oauth.md) — system_tokens table stores tokens (key="google_drive_token"); /api/gdrive/auth starts flow; callback redirects SPA to /google-drive?oauth=success|error; useEffect handles it
 - [PDF project type keys](pdf-project-type-keys.md) — generateEstimatePdf.ts PROJECT_TYPE_LABELS keys must exactly match estimator.tsx: bathroom_renovation, kitchen_renovation, full_refurbishment, structural_works, commercial_fit_out, basement_conversion, landscaping, general_building + 4 others
+- [Replit AI proxy model names](replit-ai-proxy-models.md) — correct model IDs: gpt-5.4 (best), gpt-5-mini (fast); use max_completion_tokens not max_tokens with these models

@@ -86,7 +86,7 @@ export default function Dashboard() {
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
-  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean; metaConfigured: boolean; websiteLeads: number; websiteTested: boolean } | null>(null);
+  const [apiStatus, setApiStatus] = useState<{ email: boolean; drive: boolean; branding: boolean; metaConfigured: boolean; websiteLeads: number; websiteTested: boolean; aiConfigured: boolean } | null>(null);
 
   useEffect(() => {
     const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
@@ -96,7 +96,8 @@ export default function Dashboard() {
       fetch(`${BASE}/api/brand-assets`).then(r => r.json() as Promise<{ masterLogo: string | null; masterLogoSupplied: boolean; slots: Record<string, string> }>).catch(() => null),
       fetch(`${BASE}/api/meta/status`).then(r => r.json() as Promise<{ configured: boolean }>).catch(() => null),
       fetch(`${BASE}/api/website-bridge/status`).then(r => r.json() as Promise<{ leadsReceived: number; testLeadsReceived: number; endpointHealthy: boolean }>).catch(() => null),
-    ]).then(([email, drive, brand, meta, bridge]) => {
+      fetch(`${BASE}/api/ai/status`).then(r => r.json() as Promise<{ providers: { openai: { configured: boolean } } }>).catch(() => null),
+    ]).then(([email, drive, brand, meta, bridge, ai]) => {
       const brandingOk = !!(brand?.masterLogo || brand?.masterLogoSupplied || (brand?.slots && Object.keys(brand.slots).length > 0));
       if (brandingOk && brand) {
         if (brand.masterLogo) localStorage.setItem("dcore_master_logo", brand.masterLogo);
@@ -110,6 +111,7 @@ export default function Dashboard() {
         metaConfigured: meta?.configured === true,
         websiteLeads: bridge?.leadsReceived ?? 0,
         websiteTested: (bridge?.testLeadsReceived ?? 0) > 0 || (bridge?.leadsReceived ?? 0) > 0,
+        aiConfigured: ai?.providers?.openai?.configured === true,
       });
     });
   }, []);
@@ -156,6 +158,11 @@ export default function Dashboard() {
       : sys.masterLogo || sys.masterLogoSupplied || Object.keys(sys.logos).length > 0
         ? "connected" : "not_configured";
 
+  const aiStatus: SysStatus =
+    apiStatus !== null
+      ? (apiStatus.aiConfigured ? "operational" : "not_configured")
+      : "not_configured";
+
   const SYSTEMS: { id: string; label: string; desc: string; status: SysStatus; href: string }[] = [
     { id: "publisher",  label: "Auto Publisher",       desc: "Content pipeline",               status: "operational",  href: "/upload" },
     { id: "website",    label: "D-Core Website",       desc: "dcoreconstruction.co.uk",        status: websiteStatus,  href: "/website-bridge" },
@@ -165,6 +172,7 @@ export default function Dashboard() {
     { id: "social",     label: "Social Media",         desc: metaFromApi ? "Meta active · FB+IG scheduler live" : "FB+IG routes live · add credentials", status: socialStatus,   href: "/meta-connect" },
     { id: "gbp",        label: "Google Business",      desc: "GBP posts & reviews",            status: gbpStatus,      href: "/deployment-status" },
     { id: "branding",   label: "Brand Assets",         desc: "Logo & colour palette",          status: brandingStatus, href: "/brand-assets" },
+    { id: "ai",         label: "AI Content Hub",       desc: aiStatus === "operational" ? "GPT-5 ready · multi-model" : "Template mode — configure AI", status: aiStatus, href: "/ai-hub" },
   ];
 
   const activeCount = SYSTEMS.filter(s => s.status === "connected" || s.status === "operational").length;

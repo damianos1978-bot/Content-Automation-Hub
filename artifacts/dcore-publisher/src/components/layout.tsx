@@ -25,6 +25,7 @@ import {
   Rocket,
   Share2,
   ScrollText,
+  BrainCircuit,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,12 @@ const NAV_GROUPS = [
       { href: "/google-drive",     label: "Google Drive",        icon: FolderOpen },
       { href: "/scheduler",          label: "Scheduler & Approvals", icon: Clock },
       { href: "/deployment-status",  label: "Deployment Status",     icon: Zap },
+    ],
+  },
+  {
+    label: "AI Tools",
+    items: [
+      { href: "/ai-hub", label: "AI Content Hub", icon: BrainCircuit },
     ],
   },
   {

@@ -104,6 +104,9 @@ const ACTION_MATRIX = {
     { label: "Website Bridge — 123 Reg snippets ready", href: "/website-bridge" },
     { label: "Publish audit log (/api/meta/publish-log)", href: "/project-log" },
     { label: "Deployment na content-automation-hub.replit.app", href: "/deployment-status" },
+    { label: "AI Content Hub — multi-model AI (GPT-5/Mini + Template fallback) integrated", href: "/ai-hub" },
+    { label: "AI conversation & draft history (PostgreSQL), brand context injection", href: "/ai-hub" },
+    { label: "Content types: FB, IG, LinkedIn, GBP, Blog, Email, SEO, Hashtags, Rewrite", href: "/ai-hub" },
   ],
   credentials: [
     { label: "Meta App ID + Secret + Page ID + IG ID + Token", href: "/meta-connect", detail: "→ FB+IG auto-publish aktywny" },
@@ -117,6 +120,7 @@ const ACTION_MATRIX = {
     { label: "Opcjonalnie: iframe Blog/Portfolio feed", detail: "Wymaga dodatkowego buildu endpointu /api/blog/feed" },
   ],
   review: [
+    { label: "AI Hub (Replit) — standalone prototype ZASTĄPIONY przez /ai-hub w tym projekcie", detail: "Zweryfikuj → archiwizuj: funkcjonalność przeniesiona do Hub" },
     { label: "Core Stack — zweryfikuj features", detail: "Prawdopodobnie duplikat Hub API → archiwizuj" },
     { label: "Shadow Core OS — zweryfikuj datę", detail: "Prawdopodobnie zastąpiony przez Hub → archiwizuj" },
     { label: "Account Connect — wyciągnij tokeny OAuth", detail: "Skopiuj credentials do Hub → archiwizuj" },
