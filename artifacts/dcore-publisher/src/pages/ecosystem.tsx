@@ -8,7 +8,7 @@ import {
   Layers, Globe, Zap, FolderOpen, Check, AlertCircle,
   ExternalLink, Info, ArrowRight, ChevronRight, X,
   RefreshCw, Key, Archive, ListChecks, Building2, Database,
-  Lock, Share2, Mail, Cloud,
+  Lock, Share2, Mail, Cloud, MessageSquare, BrainCircuit, Cpu,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -24,7 +24,7 @@ interface EcoProjects {
 
 const DEFAULT_PROJECTS: EcoProjects = {
   content_hub:   { url: PUBLISHER_URL },
-  shadow_drive:  { url: "" },
+  shadow_drive:  { url: "https://replit.com/@damianos1978/Shadow-Drive-Manager" },
   dcore_website: { url: WEBSITE_URL },
 };
 
@@ -40,50 +40,72 @@ interface HubLiveStatus {
 
 const REVIEW_PROJECTS = [
   {
-    id: "core_stack",
-    name: "Core Stack",
-    subtitle: "Pending Review",
-    role: "Prawdopodobnie wcześniejszy backend — może być duplikatem API Hub. Porównaj features z Content Automation Hub, a następnie archiwizuj.",
+    id: "d_core_communicator",
+    name: "D-Core Communicator",
+    replUrl: "https://replit.com/@damianos1978/D-Core-Communicator",
+    subtitle: "Pending Audit — funkcja nieznana",
+    role: "Cel projektu nieznany. Może być komunikator/chat/CRM extension. Hub ma email campaigns + CRM — sprawdź nakładkę lub unikalne features warte integracji.",
+    verdict: "PENDING AUDIT",
+    verdictCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+    action: "Otwórz projekt → sprawdź features → dostarcz dev URL lub replId do audytu kodu",
+    needed: "Dev URL lub replId (do inspekcji kodu)",
+    Icon: MessageSquare,
+    iconBg: "bg-amber-900/20",
+    iconColor: "text-amber-400",
+  },
+  {
+    id: "core_track",
+    name: "Core Track",
+    replUrl: "https://replit.com/@damianos1978/Core-Track",
+    subtitle: "Pending Audit — prawdopodobnie backend/tracker",
+    role: "Prawdopodobnie tracker projektów lub wcześniejszy backend. Porównaj features z Hub Project Library i CRM — jeśli duplikat: archiwizuj.",
     verdict: "LIKELY DUPLICATE",
     verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
-    action: "Otwórz projekt → porównaj features → archiwizuj",
+    action: "Otwórz projekt → porównaj features z Hub → archiwizuj duplikat",
+    needed: "Dev URL lub replId (do inspekcji kodu)",
     Icon: Database,
     iconBg: "bg-red-900/20",
     iconColor: "text-red-400",
   },
   {
+    id: "shadow_drive_manager",
+    name: "Shadow Drive Manager",
+    replUrl: "https://replit.com/@damianos1978/Shadow-Drive-Manager",
+    subtitle: "Pending Audit — Drive import/przeglądarka",
+    role: "Import zdjęć i przeglądarka Google Drive. Hub ma własny gdrive.ts z OAuth flow — sprawdź czy SDM ma unikalne features warte integracji.",
+    verdict: "COMPARE WITH HUB",
+    verdictCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+    action: "Porównaj z /google-drive w Hub → jeśli brak unikalnych features: archiwizuj",
+    needed: "Dev URL lub replId (do porównania kodu)",
+    Icon: FolderOpen,
+    iconBg: "bg-amber-900/20",
+    iconColor: "text-amber-400",
+  },
+  {
     id: "shadow_core_os",
     name: "Shadow Core OS",
-    subtitle: "Pending Review",
-    role: "Prawdopodobnie poprzedni admin dashboard/OS — zastąpiony przez Content Automation Hub (Command Centre, Status Board, Scheduler).",
+    replUrl: "https://replit.com/@damianos1978/Shadow-Core-OS",
+    subtitle: "Pending Audit — prawdopodobnie zastąpiony",
+    role: "Prawdopodobnie poprzedni admin dashboard/OS — zastąpiony przez Content Automation Hub (Status Board, Scheduler, Command Centre).",
     verdict: "LIKELY SUPERSEDED",
     verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
-    action: "Otwórz projekt → jeśli starszy niż Hub: archiwizuj",
+    action: "Otwórz projekt → sprawdź datę ostatniej edycji → archiwizuj",
+    needed: "Opcjonalnie — prawdopodobnie tylko archiwizacja bez inspekcji kodu",
     Icon: Layers,
     iconBg: "bg-red-900/20",
     iconColor: "text-red-400",
   },
   {
-    id: "account_connect",
-    name: "Account Connect",
-    subtitle: "Pending Review — extract credentials",
-    role: "Prawdopodobnie zarządza OAuth tokenami (Meta, Google, LinkedIn). Hub ma własny system tokenów w DB. Wyciągnij credentials → wpisz w Meta Connect + Quick Setup → archiwizuj.",
-    verdict: "EXTRACT CREDENTIALS",
-    verdictCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
-    action: "Otwórz → skopiuj tokeny → wklej w Hub → archiwizuj",
-    Icon: Key,
-    iconBg: "bg-amber-900/20",
-    iconColor: "text-amber-400",
-  },
-  {
-    id: "content_automator",
-    name: "Content Automator",
-    subtitle: "Pending Review",
-    role: "Nazwa niemal identyczna z Content Automation Hub — prawie na pewno poprzednia wersja. Sprawdź datę ostatniej edycji w Replit.",
+    id: "command_center",
+    name: "Command Center",
+    replUrl: "https://replit.com/@damianos1978/Command-Center",
+    subtitle: "Pending Audit — może być stara wersja Hub",
+    role: "Nazwa sugeruje centrum dowodzenia — prawdopodobnie poprzednia wersja Content Automation Hub lub odrębny projekt. Sprawdź datę i features.",
     verdict: "LIKELY OLD VERSION",
     verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
-    action: "Sprawdź datę edycji → jeśli starszy niż Hub: archiwizuj",
-    Icon: Archive,
+    action: "Otwórz projekt → sprawdź features i datę → jeśli stary: archiwizuj",
+    needed: "Dev URL lub replId (do potwierdzenia)",
+    Icon: Cpu,
     iconBg: "bg-red-900/20",
     iconColor: "text-red-400",
   },
@@ -120,12 +142,12 @@ const ACTION_MATRIX = {
     { label: "Opcjonalnie: iframe Blog/Portfolio feed", detail: "Wymaga dodatkowego buildu endpointu /api/blog/feed" },
   ],
   review: [
-    { label: "AI Hub (Replit) — standalone prototype ZINTEGROWANY do /ai-hub ✓ Gotowy do archiwizacji", detail: "Integracja zakończona: multi-model AI, historia, brand context, 10 typów treści — wszystko działa w Hub. Archiwizuj." },
-    { label: "Core Stack — zweryfikuj features", detail: "Prawdopodobnie duplikat Hub API → archiwizuj" },
-    { label: "Shadow Core OS — zweryfikuj datę", detail: "Prawdopodobnie zastąpiony przez Hub → archiwizuj" },
-    { label: "Account Connect — wyciągnij tokeny OAuth", detail: "Skopiuj credentials do Hub → archiwizuj" },
-    { label: "Content Automator — sprawdź wersję", detail: "Prawdopodobnie stara wersja Hub → archiwizuj" },
-    { label: "Shadow Drive Manager — sprawdź unikalne features", detail: "Hub ma gdrive.ts → porównaj → ewentualnie archiwizuj" },
+    { label: "AI Hub ✓ ZINTEGROWANY — gotowy do archiwizacji", detail: "replit.com/@damianos1978/AI-Hub → all features live at /ai-hub. Archiwizuj." },
+    { label: "D-Core Communicator — PENDING AUDIT", detail: "replit.com/@damianos1978/D-Core-Communicator → dostarcz dev URL/replId do audytu kodu" },
+    { label: "Core Track — LIKELY DUPLICATE", detail: "replit.com/@damianos1978/Core-Track → porównaj z Hub Project Library → archiwizuj" },
+    { label: "Shadow Drive Manager — COMPARE WITH HUB", detail: "replit.com/@damianos1978/Shadow-Drive-Manager → porównaj z gdrive.ts → ewentualnie archiwizuj" },
+    { label: "Shadow Core OS — LIKELY SUPERSEDED", detail: "replit.com/@damianos1978/Shadow-Core-OS → sprawdź datę → prawdopodobnie archiwizuj" },
+    { label: "Command Center — LIKELY OLD VERSION", detail: "replit.com/@damianos1978/Command-Center → sprawdź features → prawdopodobnie archiwizuj" },
   ],
 };
 
@@ -452,11 +474,10 @@ export default function EcosystemPage() {
       <div className="flex items-start gap-3 bg-blue-900/20 border border-blue-700/30 rounded-xl p-4">
         <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-blue-300 font-semibold mb-1">Content Automation Hub = MASTER SYSTEM — 6 projektów w ekosystemie</p>
+          <p className="text-sm text-blue-300 font-semibold mb-1">Content Automation Hub = MASTER SYSTEM — 8 projektów w ekosystemie</p>
           <p className="text-xs text-blue-300">
-            Hub jest centrum dowodzenia. D-Core Construction to publiczna strona-satelita. Core Stack, Shadow Core OS, Content Automator to prawdopodobne duplikaty/starsze wersje do archiwizacji.
-            Account Connect prawdopodobnie ma tokeny OAuth — wyciągnij credentials do Hub.
-            Shadow Drive Manager: sprawdź unikalne features (Hub ma własne gdrive.ts).
+            Hub jest centrum dowodzenia (8 projektów w ekosystemie). D-Core Construction — strona-satelita, podłączona. AI Hub — zintegrowany do /ai-hub, gotowy do archiwizacji.
+            D-Core Communicator, Core Track, Shadow Drive Manager, Shadow Core OS, Command Center — pending audit (linki Replit znane, dev URL/replId potrzebne do inspekcji kodu).
           </p>
         </div>
       </div>
@@ -588,11 +609,50 @@ export default function EcosystemPage() {
         </div>
       </div>
 
-      {/* ── Replit Projects — 4 pending review ── */}
+      {/* ── Central Project Registry ── */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Projekty Replit — do weryfikacji (4 nieznane Hubowi)</h2>
-          <Badge className="text-[9px] bg-red-900/30 text-red-400 border-red-700/30">Pending Review</Badge>
+          <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Centralny rejestr projektów Replit (8 projektów)</h2>
+          <Badge className="text-[9px] bg-[#c9a84c]/20 text-[#c9a84c] border-[#c9a84c]/30">Pełna mapa ekosystemu</Badge>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+          {[
+            { name: "Content Automation Hub", replUrl: "https://replit.com/@damianos1978/Content-Automation-Hub", status: "MASTER — ta aplikacja", statusCls: "bg-[#c9a84c]/20 text-[#c9a84c] border-[#c9a84c]/40", dot: "bg-[#c9a84c]", Icon: Zap, isThis: true },
+            { name: "D-Core Construction",    replUrl: "https://replit.com/@damianos1978/D-Core-Construction",    status: "CONNECTED",          statusCls: "bg-green-900/40 text-green-400 border-green-700/40",   dot: "bg-green-400",    Icon: Globe, isThis: false },
+            { name: "AI Hub",                 replUrl: "https://replit.com/@damianos1978/AI-Hub",                 status: "ZINTEGROWANY ✓",    statusCls: "bg-green-900/40 text-green-400 border-green-700/40",   dot: "bg-green-400",    Icon: BrainCircuit, isThis: false },
+            { name: "D-Core Communicator",    replUrl: "https://replit.com/@damianos1978/D-Core-Communicator",    status: "PENDING AUDIT",      statusCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",   dot: "bg-amber-400",    Icon: MessageSquare, isThis: false },
+            { name: "Core Track",             replUrl: "https://replit.com/@damianos1978/Core-Track",             status: "PENDING AUDIT",      statusCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",   dot: "bg-amber-400",    Icon: Database, isThis: false },
+            { name: "Shadow Drive Manager",   replUrl: "https://replit.com/@damianos1978/Shadow-Drive-Manager",   status: "PENDING AUDIT",      statusCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",   dot: "bg-amber-400",    Icon: FolderOpen, isThis: false },
+            { name: "Shadow Core OS",         replUrl: "https://replit.com/@damianos1978/Shadow-Core-OS",         status: "PENDING AUDIT",      statusCls: "bg-red-900/40 text-red-400 border-red-700/40",         dot: "bg-red-500",      Icon: Layers, isThis: false },
+            { name: "Command Center",         replUrl: "https://replit.com/@damianos1978/Command-Center",         status: "PENDING AUDIT",      statusCls: "bg-red-900/40 text-red-400 border-red-700/40",         dot: "bg-red-500",      Icon: Cpu, isThis: false },
+          ].map(p => (
+            <div key={p.name} className={`bg-[#0f1f3d] border ${p.isThis ? "border-[#c9a84c]/30" : "border-[#1e293b]"} rounded-lg p-3 space-y-2`}>
+              <div className="flex items-center gap-2">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${p.dot}`} />
+                <p className="text-white text-xs font-semibold leading-tight flex-1 min-w-0 truncate">{p.name}</p>
+              </div>
+              <Badge className={`text-[9px] border w-full justify-center ${p.statusCls}`}>{p.status}</Badge>
+              <a href={p.replUrl} target="_blank" rel="noopener noreferrer">
+                <Button size="sm" variant="outline" className="w-full border-[#1e293b] text-slate-400 hover:text-white text-[10px] h-6 mt-1">
+                  <ExternalLink className="w-2.5 h-2.5 mr-1" /> Otwórz w Replit
+                </Button>
+              </a>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex items-start gap-2 bg-slate-800/30 border border-slate-700/30 rounded-lg px-3 py-2">
+          <Info className="w-3 h-3 text-slate-500 shrink-0 mt-0.5" />
+          <p className="text-[10px] text-slate-500 leading-relaxed">
+            <strong className="text-slate-400">Uwaga:</strong> Linki prowadzą do stron projektów Replit (nawigacja). Do inspekcji i modyfikacji kodu wymagany <strong className="text-slate-400">dev URL</strong> (np. <code className="text-slate-400">xxx.replit.dev</code>) lub <strong className="text-slate-400">replId</strong> z ustawień projektu.
+          </p>
+        </div>
+      </div>
+
+      {/* ── Replit Projects — 5 pending audit ── */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Pending Audit — 5 projektów do weryfikacji</h2>
+          <Badge className="text-[9px] bg-amber-900/30 text-amber-400 border-amber-700/30">Wymaga dev URL / replId</Badge>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {REVIEW_PROJECTS.map(proj => (
@@ -614,12 +674,22 @@ export default function EcosystemPage() {
                 <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" />
                 <p className="text-[10px] text-slate-400"><strong className="text-slate-300">Akcja:</strong> {proj.action}</p>
               </div>
+              <div className="flex items-center gap-2">
+                <a href={proj.replUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                  <Button size="sm" variant="outline" className="w-full border-[#1e293b] text-slate-400 hover:text-white text-[10px] h-7">
+                    <ExternalLink className="w-3 h-3 mr-1.5" /> Otwórz w Replit
+                  </Button>
+                </a>
+              </div>
+              <div className="flex items-start gap-1.5 bg-amber-900/10 border border-amber-700/20 rounded px-2.5 py-1.5">
+                <AlertCircle className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />
+                <p className="text-[10px] text-amber-400/80"><strong className="text-amber-400">Do audytu kodu:</strong> {proj.needed}</p>
+              </div>
             </div>
           ))}
         </div>
         <p className="text-[10px] text-slate-600 mt-2 leading-relaxed">
-          Żaden z tych 4 projektów nie ma integracji z Hub (0 wzmianek w kodzie, 0 API calls). Są całkowicie nieznane temu systemowi.
-          Otwórz każdy w Replit, sprawdź features i datę ostatniej edycji, a następnie archiwizuj lub wyciągnij credentials.
+          Linki Replit zapisane — otwierają stronę projektu. Do inspekcji i integracji kodu dostarcz dev URL (xxx.replit.dev) lub replId z ustawień projektu.
         </p>
       </div>
 
