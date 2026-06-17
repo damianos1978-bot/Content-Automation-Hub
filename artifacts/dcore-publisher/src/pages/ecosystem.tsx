@@ -44,11 +44,16 @@ const REVIEW_PROJECTS = [
     name: "D-Core Communicator",
     replUrl: "https://replit.com/@damianos1978/D-Core-Communicator",
     subtitle: "Pending Audit — funkcja nieznana",
-    role: "Cel projektu nieznany. Może być komunikator/chat/CRM extension. Hub ma email campaigns + CRM — sprawdź nakładkę lub unikalne features warte integracji.",
+    expectedRole: "Komunikator / messaging / powiadomienia CRM. Prawdopodobnie interfejs do kampanii email, alertów lub kontaktu z klientami.",
+    role: "Nazwa sugeruje komunikację z klientami. Hub ma email campaigns + CRM — może mieć unikalne features (chat, alerts, SMS bridge) warte integracji, lub jest nakładką którą można zastąpić istniejącymi modułami.",
+    usefulness: "MEDIUM" as const,
+    usefulnessCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+    recommendation: "INTEGRATE or ARCHIVE",
+    recCls: "bg-blue-900/40 text-blue-300 border-blue-700/40",
     verdict: "PENDING AUDIT",
     verdictCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
-    action: "Otwórz projekt → sprawdź features → dostarcz dev URL lub replId do audytu kodu",
-    needed: "Dev URL lub replId (do inspekcji kodu)",
+    action: "Otwórz projekt → sprawdź screens/routes → jeśli unikalne: zintegruj; jeśli nakładka: archiwizuj",
+    nextStep: "Dev URL lub replId — do sprawdzenia routes, screens i unikalnych features kodu",
     Icon: MessageSquare,
     iconBg: "bg-amber-900/20",
     iconColor: "text-amber-400",
@@ -57,12 +62,17 @@ const REVIEW_PROJECTS = [
     id: "core_track",
     name: "Core Track",
     replUrl: "https://replit.com/@damianos1978/Core-Track",
-    subtitle: "Pending Audit — prawdopodobnie backend/tracker",
-    role: "Prawdopodobnie tracker projektów lub wcześniejszy backend. Porównaj features z Hub Project Library i CRM — jeśli duplikat: archiwizuj.",
+    subtitle: "Pending Audit — tracker projektów lub stary backend",
+    expectedRole: "Tracker budowlany / progress management. Prawdopodobnie śledził etapy projektów budowlanych — funkcja zastąpiona przez Hub Project Library + Status Board.",
+    role: "Hub ma Project Library (statuses: draft → posted), Status Board (kanban) i CRM. Core Track prawdopodobnie pokrywa ten sam zakres — jest bardzo małe prawdopodobieństwo unikalnych features.",
+    usefulness: "LOW" as const,
+    usefulnessCls: "bg-red-900/40 text-red-400 border-red-700/40",
+    recommendation: "ARCHIVE",
+    recCls: "bg-red-900/40 text-red-400 border-red-700/40",
     verdict: "LIKELY DUPLICATE",
     verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
-    action: "Otwórz projekt → porównaj features z Hub → archiwizuj duplikat",
-    needed: "Dev URL lub replId (do inspekcji kodu)",
+    action: "Otwórz → porównaj project statuses z Hub Project Library → jeśli duplikat: archiwizuj",
+    nextStep: "Dev URL lub replId — do porównania struktury danych i routes z Hub",
     Icon: Database,
     iconBg: "bg-red-900/20",
     iconColor: "text-red-400",
@@ -71,12 +81,17 @@ const REVIEW_PROJECTS = [
     id: "shadow_drive_manager",
     name: "Shadow Drive Manager",
     replUrl: "https://replit.com/@damianos1978/Shadow-Drive-Manager",
-    subtitle: "Pending Audit — Drive import/przeglądarka",
-    role: "Import zdjęć i przeglądarka Google Drive. Hub ma własny gdrive.ts z OAuth flow — sprawdź czy SDM ma unikalne features warte integracji.",
+    subtitle: "Pending Audit — Drive import / przeglądarka",
+    expectedRole: "Google Drive file manager / photo importer. Zarządzanie zdjęciami projektów budowlanych z Google Drive do content pipeline.",
+    role: "Hub ma gdrive.ts z OAuth flow, ale prawdopodobnie bez przeglądarki plików i bulk import UI. SDM może mieć lepszy UI do importu zdjęć — jeśli tak, warto zintegrować te screen do /google-drive.",
+    usefulness: "MEDIUM-HIGH" as const,
+    usefulnessCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+    recommendation: "COMPARE THEN DECIDE",
+    recCls: "bg-blue-900/40 text-blue-300 border-blue-700/40",
     verdict: "COMPARE WITH HUB",
     verdictCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
-    action: "Porównaj z /google-drive w Hub → jeśli brak unikalnych features: archiwizuj",
-    needed: "Dev URL lub replId (do porównania kodu)",
+    action: "Porównaj UI z /google-drive w Hub → jeśli SDM ma lepszy file browser: zintegruj ten screen; jeśli nie: archiwizuj",
+    nextStep: "Dev URL lub replId — do porównania UI screen i Drive API calls z Hub gdrive.ts",
     Icon: FolderOpen,
     iconBg: "bg-amber-900/20",
     iconColor: "text-amber-400",
@@ -85,12 +100,17 @@ const REVIEW_PROJECTS = [
     id: "shadow_core_os",
     name: "Shadow Core OS",
     replUrl: "https://replit.com/@damianos1978/Shadow-Core-OS",
-    subtitle: "Pending Audit — prawdopodobnie zastąpiony",
-    role: "Prawdopodobnie poprzedni admin dashboard/OS — zastąpiony przez Content Automation Hub (Status Board, Scheduler, Command Centre).",
+    subtitle: "Pending Audit — prawdopodobnie zastąpiony przez Hub",
+    expectedRole: "Admin dashboard / OS shell dla D-Core operacji. Poprzedni system zarządzania przed budową Content Automation Hub.",
+    role: "Hub ma: Command Centre (layout), Status Board, Scheduler, Brand Assets, Deployment Status — prawdopodobnie pokrywa cały zakres Shadow Core OS. Bardzo małe prawdopodobieństwo unikalnych features.",
+    usefulness: "LOW" as const,
+    usefulnessCls: "bg-red-900/40 text-red-400 border-red-700/40",
+    recommendation: "ARCHIVE",
+    recCls: "bg-red-900/40 text-red-400 border-red-700/40",
     verdict: "LIKELY SUPERSEDED",
     verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
-    action: "Otwórz projekt → sprawdź datę ostatniej edycji → archiwizuj",
-    needed: "Opcjonalnie — prawdopodobnie tylko archiwizacja bez inspekcji kodu",
+    action: "Otwórz projekt → sprawdź datę ostatniej edycji → jeśli stary: rename na ARCHIVED_ i archiwizuj",
+    nextStep: "Nie wymaga dev URL — sprawdź tylko datę i screenshot. Archiwizacja bez inspekcji kodu.",
     Icon: Layers,
     iconBg: "bg-red-900/20",
     iconColor: "text-red-400",
@@ -99,12 +119,17 @@ const REVIEW_PROJECTS = [
     id: "command_center",
     name: "Command Center",
     replUrl: "https://replit.com/@damianos1978/Command-Center",
-    subtitle: "Pending Audit — może być stara wersja Hub",
-    role: "Nazwa sugeruje centrum dowodzenia — prawdopodobnie poprzednia wersja Content Automation Hub lub odrębny projekt. Sprawdź datę i features.",
+    subtitle: "Pending Audit — może być bezpośredni poprzednik Hub",
+    expectedRole: "Centrum dowodzenia D-Core — bardzo prawdopodobnie jest to poprzednia wersja Content Automation Hub lub prototyp który przekształcił się w obecny system.",
+    role: "Ta aplikacja nosi podtytuł 'D-CORE COMMAND CENTRE'. Jeśli Command Center był poprzednikiem — jest bezpośrednio zastąpiony. Możliwe że ma features (np. stare dane, konfiguracje) które warto sprawdzić przed archiwizacją.",
+    usefulness: "LOW" as const,
+    usefulnessCls: "bg-red-900/40 text-red-400 border-red-700/40",
+    recommendation: "ARCHIVE",
+    recCls: "bg-red-900/40 text-red-400 border-red-700/40",
     verdict: "LIKELY OLD VERSION",
     verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
-    action: "Otwórz projekt → sprawdź features i datę → jeśli stary: archiwizuj",
-    needed: "Dev URL lub replId (do potwierdzenia)",
+    action: "Otwórz → sprawdź czy to stara wersja Hub → jeśli tak: archiwizuj bez integracji",
+    nextStep: "Dev URL lub replId — żeby potwierdzić czy to bezpośredni poprzednik Hub (sprawdź datę + features)",
     Icon: Cpu,
     iconBg: "bg-red-900/20",
     iconColor: "text-red-400",
@@ -482,6 +507,63 @@ export default function EcosystemPage() {
         </div>
       </div>
 
+      {/* ── Ecosystem Audit Progress ── */}
+      <div className="bg-[#071018] border border-[#c9a84c]/20 rounded-xl p-4">
+        <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+          <h2 className="text-sm font-bold text-white flex items-center gap-2">
+            <ListChecks className="w-4 h-4 text-[#c9a84c]" />
+            Audit Progress — ekosystem D-Core
+          </h2>
+          <div className="flex items-center gap-3 text-[10px]">
+            <span className="flex items-center gap-1 text-green-400"><span className="w-2 h-2 rounded-full bg-green-400 inline-block" /> Zakończone (3)</span>
+            <span className="flex items-center gap-1 text-amber-400"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Pending (5)</span>
+          </div>
+        </div>
+        <div className="w-full bg-[#0a1628] rounded-full h-2 mb-4">
+          <div className="bg-gradient-to-r from-green-500 to-[#c9a84c] h-2 rounded-full" style={{ width: "37.5%" }} />
+        </div>
+        <div className="space-y-1.5">
+          {[
+            { name: "Content Automation Hub",  status: "done",    label: "MASTER SYSTEM — Running",             detail: "Content pipeline · CRM · Estimator · AI Hub · Meta · Email · Drive",                      replUrl: "https://replit.com/@damianos1978/Content-Automation-Hub", Icon: Zap },
+            { name: "D-Core Construction",     status: "done",    label: "CONNECTED SATELLITE",                 detail: "dcoreconstruction.co.uk · lead intake zintegrowany · website bridge aktywny",             replUrl: "https://replit.com/@damianos1978/D-Core-Construction",    Icon: Globe },
+            { name: "AI Hub",                  status: "done",    label: "ZINTEGROWANY ✓ — Ready to archive",   detail: "Multi-model AI (GPT-5.4/Mini) zintegrowany do /ai-hub. Archiwizuj oryginał.",              replUrl: "https://replit.com/@damianos1978/AI-Hub",                 Icon: BrainCircuit },
+            { name: "D-Core Communicator",     status: "pending", label: "PENDING AUDIT",                       detail: "Funkcja nieznana — prawdopodobnie messaging/CRM tool. Potrzeba dev URL do inspekcji.",     replUrl: "https://replit.com/@damianos1978/D-Core-Communicator",    Icon: MessageSquare },
+            { name: "Core Track",              status: "pending", label: "LIKELY DUPLICATE",                    detail: "Prawdopodobnie tracker projektów — zastąpiony przez Hub Project Library + Status Board.",  replUrl: "https://replit.com/@damianos1978/Core-Track",             Icon: Database },
+            { name: "Shadow Drive Manager",    status: "pending", label: "COMPARE WITH HUB",                    detail: "Drive file browser — Hub ma gdrive.ts. Sprawdź czy SDM ma lepszy UI do importu zdjęć.",   replUrl: "https://replit.com/@damianos1978/Shadow-Drive-Manager",   Icon: FolderOpen },
+            { name: "Shadow Core OS",          status: "pending", label: "LIKELY SUPERSEDED",                   detail: "Poprzedni admin OS — zastąpiony przez Hub Command Centre + Status Board + Scheduler.",     replUrl: "https://replit.com/@damianos1978/Shadow-Core-OS",         Icon: Layers },
+            { name: "Command Center",          status: "pending", label: "LIKELY OLD VERSION",                  detail: "Prawdopodobnie bezpośredni poprzednik tego Hub. Sprawdź datę i archiwizuj.",               replUrl: "https://replit.com/@damianos1978/Command-Center",          Icon: Cpu },
+          ].map((p, i) => {
+            const done = p.status === "done";
+            return (
+              <div key={p.name} className={`flex items-center gap-3 rounded-lg px-3 py-2 ${done ? "bg-green-900/10 border border-green-800/20" : "bg-[#0f1f3d] border border-[#1e293b]"}`}>
+                <span className="text-[10px] font-bold text-slate-600 w-4 shrink-0">{i + 1}</span>
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${done ? "bg-green-900/50" : "bg-amber-900/30"}`}>
+                  {done
+                    ? <Check className="w-3 h-3 text-green-400" />
+                    : <AlertCircle className="w-3 h-3 text-amber-400" />}
+                </div>
+                <p.Icon className={`w-4 h-4 shrink-0 ${done ? "text-green-400" : "text-slate-500"}`} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`text-xs font-semibold ${done ? "text-white" : "text-slate-300"}`}>{p.name}</span>
+                    <Badge className={`text-[9px] border shrink-0 ${done ? "bg-green-900/40 text-green-400 border-green-700/40" : "bg-amber-900/40 text-amber-300 border-amber-700/40"}`}>{p.label}</Badge>
+                  </div>
+                  <p className="text-[10px] text-slate-500 truncate">{p.detail}</p>
+                </div>
+                <a href={p.replUrl} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] text-slate-500 hover:text-white">
+                    <ExternalLink className="w-3 h-3" />
+                  </Button>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-slate-600 mt-3">
+          3/8 projektów zaudytowanych · 5 pending — dostarczenie dev URL lub replId dla każdego z 5 odblokuje pełny audyt kodu.
+        </p>
+      </div>
+
       {/* ── Hub Live Status ── */}
       <div>
         <div className="flex items-center justify-between mb-3">
@@ -654,9 +736,10 @@ export default function EcosystemPage() {
           <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Pending Audit — 5 projektów do weryfikacji</h2>
           <Badge className="text-[9px] bg-amber-900/30 text-amber-400 border-amber-700/30">Wymaga dev URL / replId</Badge>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {REVIEW_PROJECTS.map(proj => (
-            <div key={proj.id} className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-4 space-y-2">
+            <div key={proj.id} className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-4 space-y-3">
+              {/* Header */}
               <div className="flex items-start gap-3">
                 <div className={`w-8 h-8 rounded-lg ${proj.iconBg} flex items-center justify-center shrink-0`}>
                   <proj.Icon className={`w-4 h-4 ${proj.iconColor}`} />
@@ -669,28 +752,55 @@ export default function EcosystemPage() {
                   <p className="text-[10px] text-slate-500">{proj.subtitle}</p>
                 </div>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">{proj.role}</p>
-              <div className="flex items-center gap-2 bg-[#0a1628] rounded-lg px-3 py-2">
-                <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" />
+              {/* Expected role */}
+              <div className="bg-[#0a1628] rounded-lg px-3 py-2 space-y-0.5">
+                <p className="text-[9px] text-slate-600 uppercase tracking-widest font-semibold">Prawdopodobna rola</p>
+                <p className="text-[11px] text-slate-300 leading-relaxed">{proj.expectedRole}</p>
+              </div>
+              {/* Assessment */}
+              <div>
+                <p className="text-[9px] text-slate-600 uppercase tracking-widest font-semibold mb-1.5">Ocena</p>
+                <p className="text-[11px] text-slate-400 leading-relaxed">{proj.role}</p>
+              </div>
+              {/* Usefulness + Recommendation */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[9px] text-slate-600 uppercase font-semibold tracking-wider">Przydatność:</span>
+                  <Badge className={`text-[9px] border ${proj.usefulnessCls}`}>{proj.usefulness}</Badge>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[9px] text-slate-600 uppercase font-semibold tracking-wider">Decyzja:</span>
+                  <Badge className={`text-[9px] border ${proj.recCls}`}>{proj.recommendation}</Badge>
+                </div>
+              </div>
+              {/* Action */}
+              <div className="flex items-start gap-2 bg-[#0a1628] rounded-lg px-3 py-2">
+                <ChevronRight className="w-3 h-3 text-slate-600 shrink-0 mt-0.5" />
                 <p className="text-[10px] text-slate-400"><strong className="text-slate-300">Akcja:</strong> {proj.action}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <a href={proj.replUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                  <Button size="sm" variant="outline" className="w-full border-[#1e293b] text-slate-400 hover:text-white text-[10px] h-7">
-                    <ExternalLink className="w-3 h-3 mr-1.5" /> Otwórz w Replit
-                  </Button>
-                </a>
-              </div>
-              <div className="flex items-start gap-1.5 bg-amber-900/10 border border-amber-700/20 rounded px-2.5 py-1.5">
-                <AlertCircle className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />
-                <p className="text-[10px] text-amber-400/80"><strong className="text-amber-400">Do audytu kodu:</strong> {proj.needed}</p>
+              {/* Open button */}
+              <a href={proj.replUrl} target="_blank" rel="noopener noreferrer">
+                <Button size="sm" variant="outline" className="w-full border-[#1e293b] text-slate-400 hover:text-white text-[10px] h-7">
+                  <ExternalLink className="w-3 h-3 mr-1.5" /> Otwórz w Replit — {proj.replUrl.replace("https://replit.com/@damianos1978/", "@damianos1978/")}
+                </Button>
+              </a>
+              {/* Next step required */}
+              <div className="flex items-start gap-1.5 bg-amber-900/10 border border-amber-700/20 rounded px-2.5 py-2">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[9px] text-amber-400 uppercase font-semibold tracking-wider mb-0.5">Wymagane do audytu kodu</p>
+                  <p className="text-[10px] text-amber-300/80 leading-relaxed">{proj.nextStep}</p>
+                </div>
               </div>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-slate-600 mt-2 leading-relaxed">
-          Linki Replit zapisane — otwierają stronę projektu. Do inspekcji i integracji kodu dostarcz dev URL (xxx.replit.dev) lub replId z ustawień projektu.
-        </p>
+        <div className="mt-3 flex items-start gap-2 bg-slate-800/20 border border-slate-700/30 rounded-lg px-3 py-2">
+          <Info className="w-3 h-3 text-slate-500 shrink-0 mt-0.5" />
+          <p className="text-[10px] text-slate-500 leading-relaxed">
+            Linki otwierają strony projektów w Replit (nawigacja). Pełna inspekcja kodu · modyfikacje · integracje wymagają <strong className="text-slate-400">dev URL</strong> (np. <code className="text-slate-400">abc123.replit.dev</code>) lub <strong className="text-slate-400">replId</strong> z Settings projektu.
+          </p>
+        </div>
       </div>
 
       {/* ── Module Status Grid ── */}

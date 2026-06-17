@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   RefreshCw, CheckCircle, XCircle, Clock, AlertCircle,
   ArrowRight, Cpu, Share2, Mail, FolderOpen, Globe,
-  Rocket, Zap, Activity, ListChecks, User, Settings,
+  Rocket, Zap, Activity, ListChecks, User, Settings, ExternalLink,
 } from "lucide-react";
 
 const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
@@ -151,39 +151,46 @@ export default function ProjectLogPage() {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <CardTitle className="text-white text-sm flex items-center gap-2">
-              <Rocket className="w-4 h-4 text-[#c9a84c]" /> D-Core Ecosystem — 6 projektów Replit
+              <Rocket className="w-4 h-4 text-[#c9a84c]" /> D-Core Ecosystem — 8 projektów Replit
             </CardTitle>
             <Link href="/ecosystem">
               <span className="text-xs text-[#c9a84c] hover:underline cursor-pointer">Pełny Ecosystem Hub →</span>
             </Link>
           </div>
+          <div className="flex items-center gap-3 mt-1 text-[10px]">
+            <span className="flex items-center gap-1 text-green-400"><span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" /> 3 zakończone</span>
+            <span className="flex items-center gap-1 text-amber-400"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" /> 5 pending audit</span>
+          </div>
         </CardHeader>
         <CardContent className="pt-0">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
             {[
-              { name: "Content Automation Hub",  role: "MASTER SYSTEM",            verdict: "Running ✓",           vCls: "bg-green-900/40 text-green-400 border-green-700/40",  desc: "Content · CRM · Estimator · Meta · Email · Drive" },
-              { name: "D-Core Construction",     role: "PUBLIC WEBSITE SATELLITE", verdict: "Partial",             vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",  desc: "dcoreconstruction.co.uk · 123 Reg · 1 lead received" },
-              { name: "Shadow Drive Manager",    role: "Helper / Possible Dup",    verdict: "URL Needed",          vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",  desc: "Hub ma własny gdrive.ts — sprawdź unikalne features" },
-              { name: "Core Stack",              role: "Pending Review",           verdict: "Likely Duplicate",    vCls: "bg-red-900/40 text-red-400 border-red-700/40",        desc: "0 wzmianek w Hub — prawdopodobny duplikat API → archiwizuj" },
-              { name: "Shadow Core OS",          role: "Pending Review",           verdict: "Likely Superseded",   vCls: "bg-red-900/40 text-red-400 border-red-700/40",        desc: "0 wzmianek w Hub — prawdopodobnie zastąpiony → archiwizuj" },
-              { name: "Account Connect",         role: "Pending Review",           verdict: "Extract Credentials", vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",  desc: "0 wzmianek w Hub — wyciągnij tokeny OAuth → archiwizuj" },
-              { name: "Content Automator",       role: "Pending Review",           verdict: "Likely Old Version",  vCls: "bg-red-900/40 text-red-400 border-red-700/40",        desc: "0 wzmianek w Hub — sprawdź datę edycji → archiwizuj" },
+              { name: "Content Automation Hub",  role: "MASTER SYSTEM",         verdict: "Running ✓",          vCls: "bg-green-900/40 text-green-400 border-green-700/40",   dot: "bg-[#c9a84c]",  desc: "Content · CRM · Estimator · AI Hub · Meta · Email",      replUrl: "https://replit.com/@damianos1978/Content-Automation-Hub" },
+              { name: "D-Core Construction",     role: "WEBSITE SATELLITE",     verdict: "Connected",          vCls: "bg-green-900/40 text-green-400 border-green-700/40",   dot: "bg-green-400",  desc: "dcoreconstruction.co.uk · lead intake aktywny",          replUrl: "https://replit.com/@damianos1978/D-Core-Construction" },
+              { name: "AI Hub",                  role: "INTEGRATED → ARCHIVE",  verdict: "Zintegrowany ✓",     vCls: "bg-green-900/40 text-green-400 border-green-700/40",   dot: "bg-green-400",  desc: "GPT-5.4/Mini live at /ai-hub — archiwizuj oryginał",     replUrl: "https://replit.com/@damianos1978/AI-Hub" },
+              { name: "D-Core Communicator",     role: "PENDING AUDIT",         verdict: "Unknown",            vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",   dot: "bg-amber-400",  desc: "Może być messaging/CRM tool — sprawdź features",        replUrl: "https://replit.com/@damianos1978/D-Core-Communicator" },
+              { name: "Core Track",              role: "PENDING AUDIT",         verdict: "Likely Duplicate",   vCls: "bg-red-900/40 text-red-400 border-red-700/40",         dot: "bg-red-500",    desc: "Tracker projektów — zastąpiony przez Hub Project Lib",  replUrl: "https://replit.com/@damianos1978/Core-Track" },
+              { name: "Shadow Drive Manager",    role: "PENDING AUDIT",         verdict: "Compare with Hub",   vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",   dot: "bg-amber-400",  desc: "Drive file browser — porównaj z Hub gdrive.ts",         replUrl: "https://replit.com/@damianos1978/Shadow-Drive-Manager" },
+              { name: "Shadow Core OS",          role: "PENDING AUDIT",         verdict: "Likely Superseded",  vCls: "bg-red-900/40 text-red-400 border-red-700/40",         dot: "bg-red-500",    desc: "Stary admin OS — zastąpiony przez Hub Command Centre",  replUrl: "https://replit.com/@damianos1978/Shadow-Core-OS" },
+              { name: "Command Center",          role: "PENDING AUDIT",         verdict: "Likely Old Version", vCls: "bg-red-900/40 text-red-400 border-red-700/40",         dot: "bg-red-500",    desc: "Prawdopodobny poprzednik tego Hub — archiwizuj",         replUrl: "https://replit.com/@damianos1978/Command-Center" },
             ].map(p => (
-              <div key={p.name} className="bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2.5 flex items-start gap-2.5">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                    <span className="text-white text-xs font-semibold">{p.name}</span>
-                    <Badge className={`text-[9px] border ${p.vCls}`}>{p.verdict}</Badge>
-                  </div>
-                  <p className="text-[9px] text-slate-600 uppercase tracking-wider font-semibold mb-0.5">{p.role}</p>
-                  <p className="text-[10px] text-slate-500 leading-relaxed">{p.desc}</p>
+              <div key={p.name} className="bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2.5">
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${p.dot}`} />
+                  <span className="text-white text-xs font-semibold truncate flex-1">{p.name}</span>
+                  <Badge className={`text-[9px] border shrink-0 ${p.vCls}`}>{p.verdict}</Badge>
                 </div>
+                <p className="text-[9px] text-slate-600 uppercase tracking-wider font-semibold mb-0.5">{p.role}</p>
+                <p className="text-[10px] text-slate-500 leading-relaxed mb-1.5">{p.desc}</p>
+                <a href={p.replUrl} target="_blank" rel="noopener noreferrer"
+                  className="text-[9px] text-[#c9a84c]/70 hover:text-[#c9a84c] flex items-center gap-1">
+                  <ExternalLink className="w-2.5 h-2.5" /> Otwórz w Replit
+                </a>
               </div>
             ))}
           </div>
           <p className="text-[10px] text-slate-600 mt-3 leading-relaxed">
-            Hub nie ma integracji z Core Stack, Shadow Core OS, Account Connect ani Content Automator — są całkowicie nieznane temu systemowi.
-            Otwórz każdy w Replit, sprawdź features i datę edycji, wyciągnij credentials z Account Connect, a pozostałe archiwizuj.
+            Audit: Content Hub ✓ · D-Core Construction ✓ · AI Hub ✓ zintegrowany. Pozostałe 5 projektów: dostarcz dev URL lub replId z ustawień Replit aby odblokować pełną inspekcję kodu.
           </p>
         </CardContent>
       </Card>
