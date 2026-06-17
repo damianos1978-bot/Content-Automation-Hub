@@ -120,7 +120,7 @@ const ACTION_MATRIX = {
     { label: "Opcjonalnie: iframe Blog/Portfolio feed", detail: "Wymaga dodatkowego buildu endpointu /api/blog/feed" },
   ],
   review: [
-    { label: "AI Hub (Replit) — standalone prototype ZASTĄPIONY przez /ai-hub w tym projekcie", detail: "Zweryfikuj → archiwizuj: funkcjonalność przeniesiona do Hub" },
+    { label: "AI Hub (Replit) — standalone prototype ZINTEGROWANY do /ai-hub ✓ Gotowy do archiwizacji", detail: "Integracja zakończona: multi-model AI, historia, brand context, 10 typów treści — wszystko działa w Hub. Archiwizuj." },
     { label: "Core Stack — zweryfikuj features", detail: "Prawdopodobnie duplikat Hub API → archiwizuj" },
     { label: "Shadow Core OS — zweryfikuj datę", detail: "Prawdopodobnie zastąpiony przez Hub → archiwizuj" },
     { label: "Account Connect — wyciągnij tokeny OAuth", detail: "Skopiuj credentials do Hub → archiwizuj" },

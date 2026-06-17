@@ -239,7 +239,7 @@ router.post("/ai/generate", async (req, res): Promise<void> => {
   const {
     contentType,
     prompt,
-    model = "gpt-5",
+    model = "gpt-5.4",
     conversationId,
     injectBrandContext = true,
     extraContext,
@@ -282,7 +282,7 @@ router.post("/ai/compare", async (req, res): Promise<void> => {
   const {
     contentType,
     prompt,
-    models = ["gpt-5", "gpt-5-mini", "mock"],
+    models = ["gpt-5.4", "gpt-5-mini", "mock"],
     injectBrandContext = true,
     extraContext,
     conversationId,

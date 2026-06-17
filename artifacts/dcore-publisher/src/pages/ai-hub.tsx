@@ -473,7 +473,7 @@ export default function AIHubPage() {
                 Compare All
               </Button>
               <Button
-                onClick={() => void handleSingleGenerate(openaiOk ? "gpt-5" : "mock")}
+                onClick={() => void handleSingleGenerate(openaiOk ? "gpt-5.4" : "mock")}
                 disabled={loading || !prompt.trim()}
                 variant="outline"
                 className="border-[#1e3a5f] text-slate-300 hover:bg-[#0f1f3d] hover:text-white"
