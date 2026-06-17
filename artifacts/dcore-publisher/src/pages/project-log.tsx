@@ -146,6 +146,48 @@ export default function ProjectLogPage() {
         </div>
       )}
 
+      {/* ── Ecosystem Overview ── */}
+      <Card className="bg-[#071018] border-[#c9a84c]/20">
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Rocket className="w-4 h-4 text-[#c9a84c]" /> D-Core Ecosystem — 6 projektów Replit
+            </CardTitle>
+            <Link href="/ecosystem">
+              <span className="text-xs text-[#c9a84c] hover:underline cursor-pointer">Pełny Ecosystem Hub →</span>
+            </Link>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+            {[
+              { name: "Content Automation Hub",  role: "MASTER SYSTEM",            verdict: "Running ✓",           vCls: "bg-green-900/40 text-green-400 border-green-700/40",  desc: "Content · CRM · Estimator · Meta · Email · Drive" },
+              { name: "D-Core Construction",     role: "PUBLIC WEBSITE SATELLITE", verdict: "Partial",             vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",  desc: "dcoreconstruction.co.uk · 123 Reg · 1 lead received" },
+              { name: "Shadow Drive Manager",    role: "Helper / Possible Dup",    verdict: "URL Needed",          vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",  desc: "Hub ma własny gdrive.ts — sprawdź unikalne features" },
+              { name: "Core Stack",              role: "Pending Review",           verdict: "Likely Duplicate",    vCls: "bg-red-900/40 text-red-400 border-red-700/40",        desc: "0 wzmianek w Hub — prawdopodobny duplikat API → archiwizuj" },
+              { name: "Shadow Core OS",          role: "Pending Review",           verdict: "Likely Superseded",   vCls: "bg-red-900/40 text-red-400 border-red-700/40",        desc: "0 wzmianek w Hub — prawdopodobnie zastąpiony → archiwizuj" },
+              { name: "Account Connect",         role: "Pending Review",           verdict: "Extract Credentials", vCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",  desc: "0 wzmianek w Hub — wyciągnij tokeny OAuth → archiwizuj" },
+              { name: "Content Automator",       role: "Pending Review",           verdict: "Likely Old Version",  vCls: "bg-red-900/40 text-red-400 border-red-700/40",        desc: "0 wzmianek w Hub — sprawdź datę edycji → archiwizuj" },
+            ].map(p => (
+              <div key={p.name} className="bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2.5 flex items-start gap-2.5">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                    <span className="text-white text-xs font-semibold">{p.name}</span>
+                    <Badge className={`text-[9px] border ${p.vCls}`}>{p.verdict}</Badge>
+                  </div>
+                  <p className="text-[9px] text-slate-600 uppercase tracking-wider font-semibold mb-0.5">{p.role}</p>
+                  <p className="text-[10px] text-slate-500 leading-relaxed">{p.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[10px] text-slate-600 mt-3 leading-relaxed">
+            Hub nie ma integracji z Core Stack, Shadow Core OS, Account Connect ani Content Automator — są całkowicie nieznane temu systemowi.
+            Otwórz każdy w Replit, sprawdź features i datę edycji, wyciągnij credentials z Account Connect, a pozostałe archiwizuj.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Live System Status */}
       <Card className="bg-[#0f1f3d] border-[#1a2f50]">
         <CardHeader className="pb-3">

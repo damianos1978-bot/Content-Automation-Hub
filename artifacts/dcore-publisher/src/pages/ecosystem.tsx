@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import {
   Layers, Globe, Zap, FolderOpen, Check, AlertCircle,
   ExternalLink, Info, ArrowRight, ChevronRight, X,
+  RefreshCw, Key, Archive, ListChecks, Building2, Database,
+  Lock, Share2, Mail, Cloud,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -25,6 +27,196 @@ const DEFAULT_PROJECTS: EcoProjects = {
   shadow_drive:  { url: "" },
   dcore_website: { url: WEBSITE_URL },
 };
+
+interface HubLiveStatus {
+  email: boolean;
+  drive: boolean;
+  meta: boolean;
+  scheduler: boolean;
+  websiteLeads: number;
+  branding: boolean;
+  loaded: boolean;
+}
+
+const REVIEW_PROJECTS = [
+  {
+    id: "core_stack",
+    name: "Core Stack",
+    subtitle: "Pending Review",
+    role: "Prawdopodobnie wcześniejszy backend — może być duplikatem API Hub. Porównaj features z Content Automation Hub, a następnie archiwizuj.",
+    verdict: "LIKELY DUPLICATE",
+    verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
+    action: "Otwórz projekt → porównaj features → archiwizuj",
+    Icon: Database,
+    iconBg: "bg-red-900/20",
+    iconColor: "text-red-400",
+  },
+  {
+    id: "shadow_core_os",
+    name: "Shadow Core OS",
+    subtitle: "Pending Review",
+    role: "Prawdopodobnie poprzedni admin dashboard/OS — zastąpiony przez Content Automation Hub (Command Centre, Status Board, Scheduler).",
+    verdict: "LIKELY SUPERSEDED",
+    verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
+    action: "Otwórz projekt → jeśli starszy niż Hub: archiwizuj",
+    Icon: Layers,
+    iconBg: "bg-red-900/20",
+    iconColor: "text-red-400",
+  },
+  {
+    id: "account_connect",
+    name: "Account Connect",
+    subtitle: "Pending Review — extract credentials",
+    role: "Prawdopodobnie zarządza OAuth tokenami (Meta, Google, LinkedIn). Hub ma własny system tokenów w DB. Wyciągnij credentials → wpisz w Meta Connect + Quick Setup → archiwizuj.",
+    verdict: "EXTRACT CREDENTIALS",
+    verdictCls: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+    action: "Otwórz → skopiuj tokeny → wklej w Hub → archiwizuj",
+    Icon: Key,
+    iconBg: "bg-amber-900/20",
+    iconColor: "text-amber-400",
+  },
+  {
+    id: "content_automator",
+    name: "Content Automator",
+    subtitle: "Pending Review",
+    role: "Nazwa niemal identyczna z Content Automation Hub — prawie na pewno poprzednia wersja. Sprawdź datę ostatniej edycji w Replit.",
+    verdict: "LIKELY OLD VERSION",
+    verdictCls: "bg-red-900/40 text-red-400 border-red-700/40",
+    action: "Sprawdź datę edycji → jeśli starszy niż Hub: archiwizuj",
+    Icon: Archive,
+    iconBg: "bg-red-900/20",
+    iconColor: "text-red-400",
+  },
+];
+
+const ACTION_MATRIX = {
+  done: [
+    { label: "Content pipeline (12 typów budowlanych)", href: "/upload" },
+    { label: "Estimator + PDF wyceny", href: "/estimator" },
+    { label: "CRM + Contacts + Lead Intake webhook", href: "/contacts" },
+    { label: "Facebook publish route (POST /api/meta/publish-facebook)", href: "/meta-connect" },
+    { label: "Instagram publish route (POST /api/meta/publish-instagram)", href: "/meta-connect" },
+    { label: "Scheduler — 60s auto-publish loop", href: "/scheduler" },
+    { label: "Planning Leads — scraping & pipeline", href: "/planning-leads" },
+    { label: "Email campaign scaffold (SMTP logic)", href: "/smtp-settings" },
+    { label: "Google Drive OAuth scaffold (flow + token DB)", href: "/google-drive" },
+    { label: "Brand Assets — logo + palette", href: "/brand-assets" },
+    { label: "Website Bridge — 123 Reg snippets ready", href: "/website-bridge" },
+    { label: "Publish audit log (/api/meta/publish-log)", href: "/project-log" },
+    { label: "Deployment na content-automation-hub.replit.app", href: "/deployment-status" },
+  ],
+  credentials: [
+    { label: "Meta App ID + Secret + Page ID + IG ID + Token", href: "/meta-connect", detail: "→ FB+IG auto-publish aktywny" },
+    { label: "Gmail App Password (lub Brevo/SendGrid key)", href: "/quick-setup", detail: "→ email kampanie aktywne" },
+    { label: "Google Drive GCP Client ID + Client Secret", href: "/quick-setup", detail: "→ OAuth flow + sync zdjęć" },
+  ],
+  dcore_construction: [
+    { label: "Dodaj przycisk \"Get Instant Quote\" na stronę", detail: "Link → https://content-automation-hub.replit.app/estimator" },
+    { label: "Podłącz formularz kontaktowy → webhook", detail: "POST → https://content-automation-hub.replit.app/api/leads/intake" },
+    { label: "Opcjonalnie: iframe kalkulatora na stronie", detail: "<iframe src=\"https://content-automation-hub.replit.app/estimator\" />" },
+    { label: "Opcjonalnie: iframe Blog/Portfolio feed", detail: "Wymaga dodatkowego buildu endpointu /api/blog/feed" },
+  ],
+  review: [
+    { label: "Core Stack — zweryfikuj features", detail: "Prawdopodobnie duplikat Hub API → archiwizuj" },
+    { label: "Shadow Core OS — zweryfikuj datę", detail: "Prawdopodobnie zastąpiony przez Hub → archiwizuj" },
+    { label: "Account Connect — wyciągnij tokeny OAuth", detail: "Skopiuj credentials do Hub → archiwizuj" },
+    { label: "Content Automator — sprawdź wersję", detail: "Prawdopodobnie stara wersja Hub → archiwizuj" },
+    { label: "Shadow Drive Manager — sprawdź unikalne features", detail: "Hub ma gdrive.ts → porównaj → ewentualnie archiwizuj" },
+  ],
+};
+
+const USER_TASKS = [
+  {
+    priority: "high" as const,
+    number: "1",
+    label: "Wpisz Meta credentials",
+    detail: "App ID, App Secret, Page ID, IG Account ID, User Access Token",
+    href: "/meta-connect",
+    result: "FB + IG auto-publish aktywny w ciągu 60s",
+    inHub: true,
+  },
+  {
+    priority: "high" as const,
+    number: "2",
+    label: "Wpisz Gmail App Password (SMTP)",
+    detail: "Google Account → App Passwords → generate → wklej",
+    href: "/quick-setup",
+    result: "Email kampanie + powiadomienia aktywne",
+    inHub: true,
+  },
+  {
+    priority: "high" as const,
+    number: "3",
+    label: "Dodaj przycisk \"Get Instant Quote\" na dcoreconstruction.co.uk",
+    detail: "123 Reg login → edytor → dodaj button → link do estimatora",
+    href: "/website-bridge",
+    result: "Ruch z website → Hub estimator",
+    inHub: false,
+  },
+  {
+    priority: "medium" as const,
+    number: "4",
+    label: "Wpisz Google Drive Client ID + Secret",
+    detail: "Google Cloud Console → OAuth 2.0 → credentials",
+    href: "/quick-setup",
+    result: "Google Drive OAuth + sync zdjęć aktywny",
+    inHub: true,
+  },
+  {
+    priority: "medium" as const,
+    number: "5",
+    label: "Podłącz formularz kontaktowy na website",
+    detail: "123 Reg → dodaj webhook POST → /api/leads/intake",
+    href: "/website-bridge",
+    result: "Leady z website → CRM automatycznie",
+    inHub: false,
+  },
+  {
+    priority: "medium" as const,
+    number: "6",
+    label: "Otwórz Account Connect → wyciągnij tokeny OAuth",
+    detail: "Jeśli ma Meta/Google credentials — skopiuj do Hub",
+    href: "/meta-connect",
+    result: "Może aktywować FB+IG bez szukania tokenów od zera",
+    inHub: false,
+  },
+  {
+    priority: "low" as const,
+    number: "7",
+    label: "Zweryfikuj i archiwizuj Content Automator",
+    detail: "Otwórz w Replit → sprawdź datę → jeśli stary: rename na ARCHIVED_",
+    href: "/deployment-status",
+    result: "Czyste środowisko Replit bez zduplikowanych projektów",
+    inHub: false,
+  },
+  {
+    priority: "low" as const,
+    number: "8",
+    label: "Zweryfikuj i archiwizuj Shadow Core OS",
+    detail: "Otwórz w Replit → porównaj z Hub → prawie na pewno: archiwizuj",
+    href: "/deployment-status",
+    result: "Czyste środowisko",
+    inHub: false,
+  },
+  {
+    priority: "low" as const,
+    number: "9",
+    label: "Zweryfikuj i archiwizuj Core Stack",
+    detail: "Otwórz w Replit → porównaj z Hub API → prawie na pewno: archiwizuj",
+    href: "/deployment-status",
+    result: "Czyste środowisko",
+    inHub: false,
+  },
+  {
+    priority: "low" as const,
+    number: "10",
+    label: "Wpisz URL Shadow Drive Manager w Ecosystem Hub",
+    detail: "Wpisz URL projektu poniżej (jeśli zachowujesz) → otwieraj jednym kliknięciem",
+    href: "/ecosystem",
+    result: "Szybki dostęp do SDM z Hub",
+    inHub: true,
+  },
+];
 
 function readEcoState() {
   try {
@@ -57,35 +249,38 @@ const PROJECTS_META = [
   {
     id: "content_hub" as const,
     name: "Content Automation Hub",
-    subtitle: "Główna aplikacja — ta strona",
+    subtitle: "MASTER SYSTEM — ta aplikacja",
     role: "Content pipeline · CRM · Estimator · Email · Social scheduling · Planning Leads",
     Icon: Zap,
-    accent: "border-[#c9a84c]/30",
+    accent: "border-[#c9a84c]/40",
     iconBg: "bg-[#c9a84c]/20",
     iconColor: "text-[#c9a84c]",
     isThisApp: true,
+    masterBadge: true,
   },
   {
     id: "shadow_drive" as const,
     name: "Shadow Drive Manager",
-    subtitle: "Zarządzanie plikami Google Drive",
-    role: "Import zdjęć · Przeglądarka plików Drive · Zarządzanie zasobami medialnymi",
+    subtitle: "Helper / Possible Duplicate",
+    role: "Import zdjęć · Przeglądarka Drive · Hub ma własny gdrive.ts — sprawdź czy SDM ma unikalne features",
     Icon: FolderOpen,
-    accent: "border-blue-700/30",
-    iconBg: "bg-blue-900/30",
-    iconColor: "text-blue-400",
+    accent: "border-amber-700/30",
+    iconBg: "bg-amber-900/20",
+    iconColor: "text-amber-400",
     isThisApp: false,
+    masterBadge: false,
   },
   {
     id: "dcore_website" as const,
     name: "D-Core Construction",
-    subtitle: "Publiczna strona internetowa",
-    role: "Strona klientów · Źródło leadów · Portfolio · Usługi · 123 Reg website builder",
+    subtitle: "PUBLIC WEBSITE SATELLITE",
+    role: "Strona klientów · Źródło leadów · Portfolio · 123 Reg → wysyła ruch do Hub",
     Icon: Globe,
-    accent: "border-slate-700/30",
-    iconBg: "bg-slate-800/50",
-    iconColor: "text-slate-400",
+    accent: "border-blue-700/30",
+    iconBg: "bg-blue-900/20",
+    iconColor: "text-blue-400",
     isThisApp: false,
+    masterBadge: false,
   },
 ];
 
@@ -103,7 +298,7 @@ const MODULES = [
 ];
 
 const CHECKLIST = [
-  { id: "project_links",  icon: "1", label: "Linki do projektów",         desc: "URL każdego projektu Replit wpisany poniżej" },
+  { id: "project_links",  icon: "1", label: "Linki do projektów",         desc: "URL Shadow Drive Manager wpisany poniżej" },
   { id: "module_roles",   icon: "2", label: "Role modułów",               desc: "Każdy moduł przypisany do projektu — ✓ gotowe z góry" },
   { id: "master_logo",    icon: "3", label: "Wspólne logo D-Core",        desc: "Master logo dostarczone i aktywne w Brand Assets" },
   { id: "drive_folder",   icon: "4", label: "Folder Google Drive",        desc: "URL głównego folderu D-Core wpisany w Google Drive" },
@@ -113,11 +308,47 @@ const CHECKLIST = [
   { id: "api_tokens",     icon: "8", label: "API i tokeny (etap 2)",      desc: "Social media tokens, Google OAuth, GBP — wymaga kont zewnętrznych" },
 ];
 
+const BASE = (import.meta.env.BASE_URL as string).replace(/\/$/, "");
+
 export default function EcosystemPage() {
   const { toast } = useToast();
   const [eco, setEco] = useState(readEcoState);
   const [editingUrl, setEditingUrl] = useState<string | null>(null);
   const [urlDraft, setUrlDraft] = useState("");
+  const [hubStatus, setHubStatus] = useState<HubLiveStatus>({
+    email: false, drive: false, meta: false,
+    scheduler: false, websiteLeads: 0, branding: false, loaded: false,
+  });
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchHubStatus = async () => {
+    setRefreshing(true);
+    try {
+      const [email, drive, meta, sched, bridge, brand] = await Promise.all([
+        fetch(`${BASE}/api/email/status`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/gdrive/status`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/meta/status`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/scheduler/status`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/website-bridge/status`).then(r => r.json()).catch(() => null),
+        fetch(`${BASE}/api/brand-assets`).then(r => r.json()).catch(() => null),
+      ]);
+      setHubStatus({
+        email: email?.configured === true,
+        drive: drive?.authorized === true,
+        meta: meta?.configured === true,
+        scheduler: sched?.running === true,
+        websiteLeads: bridge?.leadsReceived ?? 0,
+        branding: !!(brand?.masterLogo || brand?.masterLogoSupplied || (brand?.slots && Object.keys(brand.slots).length > 0)),
+        loaded: true,
+      });
+    } catch {
+      /* ignore */
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => { void fetchHubStatus(); }, []);
 
   const saveProjectUrl = (id: keyof EcoProjects, url: string) => {
     const stored = JSON.parse(localStorage.getItem("dcore_ecosystem_projects") ?? "{}");
@@ -168,10 +399,35 @@ export default function EcosystemPage() {
   };
   const checklistDone = Object.values(checklistStatus).filter(Boolean).length;
 
+  const PRIORITY_LABEL: Record<"high" | "medium" | "low", string> = {
+    high:   "text-red-400",
+    medium: "text-amber-400",
+    low:    "text-slate-500",
+  };
+  const PRIORITY_DOT: Record<"high" | "medium" | "low", string> = {
+    high:   "bg-red-400",
+    medium: "bg-amber-400",
+    low:    "bg-slate-600",
+  };
+  const PRIORITY_BADGE: Record<"high" | "medium" | "low", string> = {
+    high:   "bg-red-900/40 text-red-400 border-red-700/40",
+    medium: "bg-amber-900/40 text-amber-300 border-amber-700/40",
+    low:    "bg-slate-700/40 text-slate-400 border-slate-600/40",
+  };
+
+  const HUB_LIVE = [
+    { label: "Scheduler",     ok: hubStatus.scheduler, partial: false, href: "/scheduler",   icon: Zap },
+    { label: "Website Bridge",ok: hubStatus.websiteLeads > 0, partial: false, href: "/website-bridge", icon: Globe },
+    { label: "Brand Assets",  ok: hubStatus.branding,  partial: false, href: "/brand-assets", icon: Building2 },
+    { label: "Meta / Social", ok: hubStatus.meta,      partial: true,  href: "/meta-connect", icon: Share2 },
+    { label: "SMTP Email",    ok: hubStatus.email,     partial: false, href: "/quick-setup",  icon: Mail },
+    { label: "Google Drive",  ok: hubStatus.drive,     partial: false, href: "/quick-setup",  icon: Cloud },
+  ];
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
-      {/* Header */}
+      {/* ── Header ── */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white mb-0.5 flex items-center gap-2">
@@ -179,7 +435,7 @@ export default function EcosystemPage() {
             D-Core Ecosystem Hub
           </h1>
           <p className="text-slate-400 text-sm">
-            Wszystkie projekty D-Core w jednym widoku — role, statusy i mosty bez scalania kodu.
+            Wszystkie projekty Replit D-Core — role, statusy, action matrix i lista zadań.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2">
@@ -188,23 +444,61 @@ export default function EcosystemPage() {
         </div>
       </div>
 
-      {/* Bridge note */}
+      {/* ── Architecture note ── */}
       <div className="flex items-start gap-3 bg-blue-900/20 border border-blue-700/30 rounded-xl p-4">
         <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-blue-300 font-semibold mb-1">Łączenie przez linki i mosty — nie przez scalanie kodu</p>
+          <p className="text-sm text-blue-300 font-semibold mb-1">Content Automation Hub = MASTER SYSTEM — 6 projektów w ekosystemie</p>
           <p className="text-xs text-blue-300">
-            Projekty Replit (Shadow Drive Manager, D-Core Construction) to osobne środowiska — ich kod nie może być automatycznie scalony
-            bez otwarcia każdego projektu osobno i osobnych działań.
-            Command Centre łączy je przez linki URL, mosty danych i wspólny folder Drive.
-            Wpisz URL każdego projektu poniżej, żeby otworzyć go jednym kliknięciem z tego dashboardu.
+            Hub jest centrum dowodzenia. D-Core Construction to publiczna strona-satelita. Core Stack, Shadow Core OS, Content Automator to prawdopodobne duplikaty/starsze wersje do archiwizacji.
+            Account Connect prawdopodobnie ma tokeny OAuth — wyciągnij credentials do Hub.
+            Shadow Drive Manager: sprawdź unikalne features (Hub ma własne gdrive.ts).
           </p>
         </div>
       </div>
 
-      {/* Replit Project Tiles */}
+      {/* ── Hub Live Status ── */}
       <div>
-        <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mb-3">Projekty Replit w ekosystemie D-Core</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Hub — Live Status (API)</h2>
+          <button
+            onClick={() => void fetchHubStatus()}
+            disabled={refreshing}
+            className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-300 transition-colors disabled:opacity-50">
+            <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          {HUB_LIVE.map(item => {
+            const dot = item.ok ? "bg-green-400" : item.partial ? "bg-amber-400" : "bg-red-500";
+            const badge = item.ok
+              ? "bg-green-900/40 text-green-400 border-green-700/40"
+              : item.partial
+              ? "bg-amber-900/40 text-amber-300 border-amber-700/40"
+              : "bg-red-900/30 text-red-400 border-red-700/40";
+            const statusLabel = item.ok ? "Connected" : item.partial ? "Partial" : "Not Connected";
+            return (
+              <Link key={item.label} href={item.href}>
+                <div className="bg-[#0f1f3d] border border-[#1e293b] rounded-lg p-2.5 hover:border-[#c9a84c]/30 cursor-pointer h-full">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />
+                    <span className="text-white text-[11px] font-semibold truncate">{item.label}</span>
+                  </div>
+                  {!hubStatus.loaded ? (
+                    <span className="text-[9px] text-slate-600">Loading…</span>
+                  ) : (
+                    <Badge className={`text-[9px] border ${badge}`}>{statusLabel}</Badge>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Replit Projects — 3 core (editable) ── */}
+      <div>
+        <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mb-3">Projekty Replit — core (3 aktywne)</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {PROJECTS_META.map(proj => {
             const savedUrl = eco.projects[proj.id].url;
@@ -219,13 +513,14 @@ export default function EcosystemPage() {
                     <p className="text-white font-semibold text-sm leading-tight">{proj.name}</p>
                     <p className="text-[10px] text-slate-500">{proj.subtitle}</p>
                   </div>
+                  {proj.masterBadge && (
+                    <Badge className="text-[9px] bg-[#c9a84c]/20 text-[#c9a84c] border-[#c9a84c]/40 shrink-0">MASTER</Badge>
+                  )}
                   {proj.isThisApp && (
-                    <Badge className="text-[9px] bg-green-900/40 text-green-400 border-green-700/40 shrink-0">Running ✓</Badge>
+                    <Badge className="text-[9px] bg-green-900/40 text-green-400 border-green-700/40 shrink-0 mt-4">Running ✓</Badge>
                   )}
                 </div>
-
                 <p className="text-xs text-slate-400 leading-relaxed">{proj.role}</p>
-
                 <div className="space-y-1.5">
                   <p className="text-[10px] text-slate-600 uppercase tracking-wider font-semibold">
                     {proj.isThisApp ? "URL projektu (znany)" : proj.id === "dcore_website" ? "URL strony (znany)" : "URL projektu"}
@@ -267,7 +562,6 @@ export default function EcosystemPage() {
                     </div>
                   )}
                 </div>
-
                 <div className="flex gap-2">
                   {savedUrl && (
                     <a href={savedUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
@@ -290,7 +584,42 @@ export default function EcosystemPage() {
         </div>
       </div>
 
-      {/* Module Status Grid */}
+      {/* ── Replit Projects — 4 pending review ── */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Projekty Replit — do weryfikacji (4 nieznane Hubowi)</h2>
+          <Badge className="text-[9px] bg-red-900/30 text-red-400 border-red-700/30">Pending Review</Badge>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {REVIEW_PROJECTS.map(proj => (
+            <div key={proj.id} className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-4 space-y-2">
+              <div className="flex items-start gap-3">
+                <div className={`w-8 h-8 rounded-lg ${proj.iconBg} flex items-center justify-center shrink-0`}>
+                  <proj.Icon className={`w-4 h-4 ${proj.iconColor}`} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-white font-semibold text-sm leading-tight">{proj.name}</p>
+                    <Badge className={`text-[9px] border ${proj.verdictCls}`}>{proj.verdict}</Badge>
+                  </div>
+                  <p className="text-[10px] text-slate-500">{proj.subtitle}</p>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">{proj.role}</p>
+              <div className="flex items-center gap-2 bg-[#0a1628] rounded-lg px-3 py-2">
+                <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" />
+                <p className="text-[10px] text-slate-400"><strong className="text-slate-300">Akcja:</strong> {proj.action}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="text-[10px] text-slate-600 mt-2 leading-relaxed">
+          Żaden z tych 4 projektów nie ma integracji z Hub (0 wzmianek w kodzie, 0 API calls). Są całkowicie nieznane temu systemowi.
+          Otwórz każdy w Replit, sprawdź features i datę ostatniej edycji, a następnie archiwizuj lub wyciągnij credentials.
+        </p>
+      </div>
+
+      {/* ── Module Status Grid ── */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Status modułów D-Core</h2>
@@ -314,7 +643,6 @@ export default function EcosystemPage() {
             );
           })}
         </div>
-
         {missingModules.length > 0 && (
           <div className="mt-3 bg-red-900/10 border border-red-800/30 rounded-lg p-3">
             <p className="text-xs text-red-400 font-semibold mb-2 flex items-center gap-1.5">
@@ -335,7 +663,131 @@ export default function EcosystemPage() {
         )}
       </div>
 
-      {/* Known configuration */}
+      {/* ── Action Matrix ── */}
+      <Card className="bg-[#0f1f3d] border-[#1e293b]">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-white text-sm flex items-center gap-2">
+            <ListChecks className="w-4 h-4 text-[#c9a84c]" />
+            Action Matrix — co jest gotowe, co brakuje, gdzie to zrobić
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+            {/* Column 1 — Done */}
+            <div>
+              <p className="text-[10px] font-bold text-green-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                <Check className="w-3 h-3" /> Gotowe w Hub ({ACTION_MATRIX.done.length})
+              </p>
+              <div className="space-y-1">
+                {ACTION_MATRIX.done.map((item, i) => (
+                  <Link key={i} href={item.href}>
+                    <div className="flex items-start gap-1.5 text-[10px] text-slate-400 hover:text-slate-200 cursor-pointer py-0.5">
+                      <Check className="w-2.5 h-2.5 text-green-500 shrink-0 mt-0.5" />
+                      <span>{item.label}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Column 2 — Needs Credentials */}
+            <div>
+              <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                <Key className="w-3 h-3" /> Wymaga credentials ({ACTION_MATRIX.credentials.length})
+              </p>
+              <div className="space-y-2">
+                {ACTION_MATRIX.credentials.map((item, i) => (
+                  <Link key={i} href={item.href}>
+                    <div className="bg-amber-900/10 border border-amber-700/20 rounded-lg px-2.5 py-2 cursor-pointer hover:border-amber-600/30 transition-colors">
+                      <p className="text-[10px] text-amber-300 font-medium">{item.label}</p>
+                      <p className="text-[9px] text-amber-600 mt-0.5">{item.detail}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Column 3 — D-Core Construction */}
+            <div>
+              <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                <Globe className="w-3 h-3" /> Wymaga edycji D-Core Construction ({ACTION_MATRIX.dcore_construction.length})
+              </p>
+              <div className="space-y-2">
+                {ACTION_MATRIX.dcore_construction.map((item, i) => (
+                  <Link key={i} href="/website-bridge">
+                    <div className="bg-blue-900/10 border border-blue-700/20 rounded-lg px-2.5 py-2 cursor-pointer hover:border-blue-600/30 transition-colors">
+                      <p className="text-[10px] text-blue-300 font-medium">{item.label}</p>
+                      <p className="text-[9px] text-blue-600 mt-0.5 font-mono break-all">{item.detail}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Column 4 — Review Other Projects */}
+            <div>
+              <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                <Archive className="w-3 h-3" /> Wymaga weryfikacji innych projektów ({ACTION_MATRIX.review.length})
+              </p>
+              <div className="space-y-2">
+                {ACTION_MATRIX.review.map((item, i) => (
+                  <div key={i} className="bg-red-900/10 border border-red-800/20 rounded-lg px-2.5 py-2">
+                    <p className="text-[10px] text-red-300 font-medium">{item.label}</p>
+                    <p className="text-[9px] text-red-700 mt-0.5">{item.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── User Task List ── */}
+      <Card className="bg-[#071018] border-[#c9a84c]/25">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <ListChecks className="w-4 h-4 text-[#c9a84c]" />
+              Twoja lista zadań — {USER_TASKS.length} działań żeby spiąć ekosystem
+            </CardTitle>
+            <div className="flex items-center gap-3 text-[10px]">
+              <span className={PRIORITY_LABEL.high}>● Wysoki</span>
+              <span className={PRIORITY_LABEL.medium}>● Średni</span>
+              <span className={PRIORITY_LABEL.low}>● Niski</span>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0 space-y-2">
+          {USER_TASKS.map(task => (
+            <Link key={task.number} href={task.href}>
+              <div className="flex items-start gap-3 bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2.5 hover:border-[#c9a84c]/30 transition-colors cursor-pointer">
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                  task.priority === "high" ? "bg-red-900/40 border border-red-700/40" :
+                  task.priority === "medium" ? "bg-amber-900/40 border border-amber-700/40" :
+                  "bg-slate-700/40 border border-slate-600/40"
+                }`}>
+                  <span className={`text-[9px] font-bold ${PRIORITY_LABEL[task.priority]}`}>{task.number}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-sm text-white font-medium leading-tight">{task.label}</p>
+                    <Badge className={`text-[9px] border ${task.inHub ? "bg-green-900/30 text-green-400 border-green-700/30" : "bg-blue-900/30 text-blue-400 border-blue-700/30"}`}>
+                      {task.inHub ? "W tym Hub" : "Osobny projekt"}
+                    </Badge>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{task.detail}</p>
+                  <p className="text-[10px] text-[#c9a84c] mt-0.5">→ {task.result}</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+              </div>
+            </Link>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* ── Known configuration ── */}
       <Card className="bg-[#0f1f3d] border-[#1e293b]">
         <CardHeader className="pb-3">
           <CardTitle className="text-white text-sm flex items-center gap-2">
@@ -368,7 +820,7 @@ export default function EcosystemPage() {
         </CardContent>
       </Card>
 
-      {/* Scalenie bez chaosu checklist */}
+      {/* ── Checklist ── */}
       <Card className="bg-[#0f1f3d] border-[#c9a84c]/20">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
