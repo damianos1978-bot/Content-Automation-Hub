@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -16,7 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, Zap, CheckCircle2, RefreshCw, CalendarDays,
-  Download, Check, Hash, Search, Edit3, Save, X
+  Download, Check, Hash, Search, Edit3, Save, X,
+  BookOpen, ClipboardList, Lightbulb, Star,
 } from "lucide-react";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -41,6 +42,28 @@ interface PlatformTab {
   content: string;
 }
 
+interface ProjectContext {
+  source: string;
+  learningNotes: string;
+  improvementBacklog: string;
+}
+
+function useProjectContext(id: number) {
+  const key = `dcore_project_context_${id}`;
+  const [ctx, setCtx] = useState<ProjectContext>({ source: "", learningNotes: "", improvementBacklog: "" });
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) setCtx(JSON.parse(saved) as ProjectContext);
+    } catch { /* ignore */ }
+  }, [key]);
+  const save = (next: ProjectContext) => {
+    setCtx(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ignore */ }
+  };
+  return { ctx, save };
+}
+
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
   const id = parseInt(params.id, 10);
@@ -50,6 +73,10 @@ export default function ProjectDetailPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string>>({});
   const [actionLoading, setActionLoading] = useState(false);
+  const { ctx, save: saveCtx } = useProjectContext(id);
+  const [ctxDraft, setCtxDraft] = useState<ProjectContext | null>(null);
+  const editingCtx = ctxDraft ?? ctx;
+  const [ctxOpen, setCtxOpen] = useState(false);
 
   const { data: project, isLoading: projectLoading } = useGetProject(id, {
     query: { enabled: !!id, queryKey: getGetProjectQueryKey(id) }
@@ -302,6 +329,106 @@ export default function ProjectDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Context & Notes — Shadow Manager pattern */}
+      <Card className="bg-[#0f1f3d] border-[#1e293b]">
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#c9a84c]" /> Context &amp; Notes
+            </CardTitle>
+            <button
+              onClick={() => setCtxOpen(!ctxOpen)}
+              className="text-[10px] text-slate-500 hover:text-white flex items-center gap-1"
+            >
+              {ctxOpen ? "Zamknij" : "Otwórz"} <ClipboardList className="w-3 h-3" />
+            </button>
+          </div>
+          {!ctxOpen && (ctx.source || ctx.learningNotes || ctx.improvementBacklog) && (
+            <p className="text-[10px] text-slate-500 mt-1 truncate">
+              {ctx.source || ctx.learningNotes || ctx.improvementBacklog}
+            </p>
+          )}
+        </CardHeader>
+        {ctxOpen && (
+          <CardContent className="space-y-4 pt-0">
+            {/* Reliability label */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[9px] text-slate-600 uppercase font-semibold tracking-wider">Reliability:</span>
+              <Badge className={`text-[9px] border ${
+                project.status === "posted" ? "bg-green-900/40 text-green-400 border-green-700/40" :
+                project.status === "approved" || project.status === "scheduled" ? "bg-blue-900/40 text-blue-400 border-blue-700/40" :
+                project.status === "needs_review" ? "bg-amber-900/40 text-amber-300 border-amber-700/40" :
+                project.status === "failed" ? "bg-red-900/40 text-red-400 border-red-700/40" :
+                "bg-slate-700/40 text-slate-400 border-slate-600/40"
+              }`}>
+                {project.status === "posted" ? "COMPLETE" :
+                 project.status === "approved" || project.status === "scheduled" ? "VERIFIED" :
+                 project.status === "needs_review" ? "PARTIAL" :
+                 project.status === "failed" ? "FAILED" : "DRAFT"}
+              </Badge>
+              <span className="text-[9px] text-slate-600 uppercase font-semibold tracking-wider ml-2">Completeness:</span>
+              <Badge className={`text-[9px] border ${pack ? "bg-green-900/40 text-green-400 border-green-700/40" : "bg-slate-700/40 text-slate-400 border-slate-600/40"}`}>
+                {pack ? "CONTENT PACK READY" : "NO CONTENT"}
+              </Badge>
+            </div>
+
+            {/* Context source */}
+            <div className="space-y-1">
+              <label className="text-[9px] text-slate-500 uppercase tracking-widest font-semibold flex items-center gap-1">
+                <Star className="w-2.5 h-2.5" /> Context Source
+              </label>
+              <input
+                className="w-full bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#c9a84c]/40"
+                placeholder="Skąd pochodzi ten projekt? (np. lead telefoniczny, strona WWW, polecenie...)"
+                value={editingCtx.source}
+                onChange={e => setCtxDraft({ ...editingCtx, source: e.target.value })}
+              />
+            </div>
+
+            {/* Learning notes */}
+            <div className="space-y-1">
+              <label className="text-[9px] text-slate-500 uppercase tracking-widest font-semibold flex items-center gap-1">
+                <Lightbulb className="w-2.5 h-2.5" /> Learning Notes
+              </label>
+              <Textarea
+                className="bg-[#0a1628] border-[#1e293b] text-xs text-white placeholder-slate-600 min-h-[70px] focus:border-[#c9a84c]/40"
+                placeholder="Co nowego nauczyłeś się z tego projektu? Wzorce, problemy, rozwiązania..."
+                value={editingCtx.learningNotes}
+                onChange={e => setCtxDraft({ ...editingCtx, learningNotes: e.target.value })}
+              />
+            </div>
+
+            {/* Improvement backlog */}
+            <div className="space-y-1">
+              <label className="text-[9px] text-slate-500 uppercase tracking-widest font-semibold flex items-center gap-1">
+                <ClipboardList className="w-2.5 h-2.5" /> Improvement Backlog
+              </label>
+              <Textarea
+                className="bg-[#0a1628] border-[#1e293b] text-xs text-white placeholder-slate-600 min-h-[70px] focus:border-[#c9a84c]/40"
+                placeholder="Co można poprawić następnym razem? Lista usprawnień dla podobnych projektów..."
+                value={editingCtx.improvementBacklog}
+                onChange={e => setCtxDraft({ ...editingCtx, improvementBacklog: e.target.value })}
+              />
+            </div>
+
+            {/* Save / Cancel */}
+            {ctxDraft && (
+              <div className="flex items-center gap-2">
+                <Button size="sm" onClick={() => { saveCtx(ctxDraft); setCtxDraft(null); toast({ title: "Context saved" }); }}
+                  className="bg-[#c9a84c] hover:bg-[#a07830] text-[#071018] font-bold text-xs h-7">
+                  <Save className="w-3 h-3 mr-1.5" /> Zapisz
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setCtxDraft(null)}
+                  className="text-slate-500 hover:text-white text-xs h-7">
+                  <X className="w-3 h-3 mr-1" /> Anuluj
+                </Button>
+              </div>
+            )}
+            <p className="text-[9px] text-slate-600">Notatki zapisane lokalnie w przeglądarce (localStorage) — wzorzec z Shadow Manager.</p>
+          </CardContent>
+        )}
+      </Card>
     </div>
   );
 }

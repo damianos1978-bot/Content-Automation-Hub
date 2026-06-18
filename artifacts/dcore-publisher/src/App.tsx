@@ -30,6 +30,7 @@ import QuickSetupPage from "@/pages/quick-setup";
 import MetaConnectPage from "@/pages/meta-connect";
 import ProjectLogPage from "@/pages/project-log";
 import AIHubPage from "@/pages/ai-hub";
+import EcosystemAuditPage from "@/pages/ecosystem-audit";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -72,6 +73,7 @@ function Router() {
         <Route path="/meta-connect" component={MetaConnectPage} />
         <Route path="/project-log" component={ProjectLogPage} />
         <Route path="/ai-hub" component={AIHubPage} />
+        <Route path="/ecosystem-audit" component={EcosystemAuditPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

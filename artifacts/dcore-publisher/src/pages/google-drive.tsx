@@ -567,6 +567,81 @@ export default function GoogleDrivePage() {
         </div>
       )}
 
+      {/* D-Core Drive Classification System */}
+      <div className="border border-[#c9a84c]/20 rounded-xl p-4 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 className="text-white text-sm font-bold flex items-center gap-2">
+              <FolderOpen className="w-4 h-4 text-[#c9a84c]" /> D-Core Drive Classification System
+            </h3>
+            <p className="text-[10px] text-slate-500 mt-0.5">14 standardowych kubełków dla projektów D-Core — wyekstrahowane z Shadow Admin Drive MVP</p>
+          </div>
+          <Badge className="text-[9px] bg-[#c9a84c]/10 text-[#c9a84c] border-[#c9a84c]/20">Wzorzec zintegrowany ✓</Badge>
+        </div>
+
+        {/* 14 Buckets */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2">
+          {[
+            { n: 1,  label: "Photos — Before",        icon: "📷", keywords: "before, pre, _b_",            cls: "border-slate-600/30" },
+            { n: 2,  label: "Photos — During",        icon: "🔨", keywords: "during, wip, progress, mid",  cls: "border-slate-600/30" },
+            { n: 3,  label: "Photos — Completed",     icon: "✅", keywords: "after, complete, finished",   cls: "border-green-800/20" },
+            { n: 4,  label: "Client Documents",       icon: "📋", keywords: "contract, letter, client",    cls: "border-slate-600/30" },
+            { n: 5,  label: "Estimates & Quotes",     icon: "💷", keywords: "estimate, quote, quotation",  cls: "border-amber-800/20" },
+            { n: 6,  label: "Invoices & Payments",    icon: "🧾", keywords: "invoice, receipt, payment",   cls: "border-amber-800/20" },
+            { n: 7,  label: "Planning & Permits",     icon: "🏛️", keywords: "planning, permit, council",   cls: "border-slate-600/30" },
+            { n: 8,  label: "Health & Safety",        icon: "⛑️", keywords: "safety, coshh, risk, health", cls: "border-red-800/20" },
+            { n: 9,  label: "Site Surveys & Reports", icon: "📊", keywords: "survey, report, inspection",  cls: "border-slate-600/30" },
+            { n: 10, label: "Technical Drawings",     icon: "📐", keywords: "drawing, cad, plan, blueprint",cls: "border-blue-800/20" },
+            { n: 11, label: "Supplier & Orders",      icon: "📦", keywords: "supplier, purchase, order",   cls: "border-slate-600/30" },
+            { n: 12, label: "Marketing Assets",       icon: "🎨", keywords: "marketing, promo, brand",     cls: "border-purple-800/20" },
+            { n: 13, label: "Lead & CRM Exports",     icon: "📬", keywords: "lead, enquiry, crm",          cls: "border-slate-600/30" },
+            { n: 14, label: "Archive — Legacy",       icon: "🗄️", keywords: "archive, old, legacy, backup",cls: "border-slate-700/40" },
+          ].map(b => (
+            <div key={b.n} className={`bg-[#0a1628] border ${b.cls} rounded-lg p-2.5 space-y-1`}>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm">{b.icon}</span>
+                <span className="text-[9px] text-slate-500 font-bold">#{b.n}</span>
+              </div>
+              <p className="text-[10px] text-white font-semibold leading-tight">{b.label}</p>
+              <p className="text-[9px] text-slate-600 leading-tight">{b.keywords}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Migration Status Flow */}
+        <div className="space-y-2">
+          <p className="text-[9px] text-slate-600 uppercase tracking-widest font-semibold">Migration Status Flow</p>
+          <div className="flex items-center gap-2 flex-wrap">
+            {[
+              { label: "Unclassified", cls: "bg-slate-700/40 text-slate-400 border-slate-600/40" },
+              { label: "→", cls: "text-slate-600" },
+              { label: "Classified",   cls: "bg-blue-900/40 text-blue-400 border-blue-700/40" },
+              { label: "→", cls: "text-slate-600" },
+              { label: "Duplicate?",   cls: "bg-amber-900/40 text-amber-300 border-amber-700/40" },
+              { label: "→", cls: "text-slate-600" },
+              { label: "Migrated ✓",  cls: "bg-green-900/40 text-green-400 border-green-700/40" },
+            ].map((s, i) => (
+              s.label === "→"
+                ? <span key={i} className={`text-xs ${s.cls}`}>→</span>
+                : <Badge key={i} className={`text-[10px] border ${s.cls}`}>{s.label}</Badge>
+            ))}
+          </div>
+          <p className="text-[10px] text-slate-600 leading-relaxed">
+            Duplikat = ten sam plik w &gt;1 kubełku lub zduplikowana nazwa. Wzorzec z D-Core Shadow Admin Drive MVP — implementacja: auto-scan przy synchronizacji Drive folder.
+          </p>
+        </div>
+
+        {/* Keyword classifier reference */}
+        <div className="bg-[#0a1628] border border-[#1e293b] rounded-lg px-3 py-2">
+          <p className="text-[9px] text-slate-600 uppercase tracking-widest font-semibold mb-1.5">Keyword Auto-Classifier — logika nazw plików</p>
+          <p className="text-[10px] text-slate-500 leading-relaxed">
+            Nazwa pliku → sprawdź keywords każdego kubełka → przypisz do pierwszego pasującego. 
+            Brak dopasowania → <code className="text-[#c9a84c] bg-[#071018] px-1 rounded">Unclassified</code> (kubełek #14 legacy lub ręczna klasyfikacja). 
+            Case-insensitive, separator: underscore/hyphen/space.
+          </p>
+        </div>
+      </div>
+
       {/* Remove all / disconnect */}
       {config?.saved && (
         <div className="flex items-center justify-end pt-2 border-t border-[#1e293b]">
