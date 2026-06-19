@@ -9,6 +9,8 @@ import {
   Globe, AlertCircle, Check, ArrowRight, ChevronRight,
   Cloud, Mail, Share2, Calculator, Palette, Zap,
   FolderKanban, RefreshCw, Lock, ExternalLink, Layers, FolderOpen,
+  Briefcase, TrendingUp, Files, BrainCircuit, Users, MapPin,
+  LayoutTemplate, CalendarDays, FileText, Megaphone,
 } from "lucide-react";
 
 type SysStatus = "connected" | "partial" | "not_connected" | "operational" | "not_configured";
@@ -208,13 +210,38 @@ export default function Dashboard() {
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-0.5">D-Core Command Centre</h1>
-          <p className="text-slate-400 text-sm">One project. Website + Publisher + CRM + Estimator — all connected.</p>
+          <h1 className="text-2xl font-bold text-white mb-0.5">D-Core Mega Command Platform</h1>
+          <p className="text-slate-400 text-sm">Website · Leads · Quotes · SEO/Content · Jobs · Ads · Documents · Drive · AI — jeden kombajn</p>
         </div>
         <div className="flex items-center gap-2 text-xs bg-[#0f1f3d] border border-[#1e293b] rounded-lg px-3 py-2">
           <span className="text-slate-400">dcoreconstruction.co.uk</span>
           <ArrowRight className="w-3 h-3 text-slate-600" />
           <span className="text-[#c9a84c] font-medium">content-automation-hub.replit.app</span>
+        </div>
+      </div>
+
+      {/* Platform Modules Grid */}
+      <div>
+        <h2 className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mb-3">Platform Modules</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
+          {[
+            { href: "/upload",       label: "Publishing",        icon: Zap,          active: true,  color: "text-[#f97316]" },
+            { href: "/lead-intake",  label: "Lead Engine",       icon: MapPin,       active: true,  color: "text-green-400" },
+            { href: "/estimator",    label: "Quotes & Docs",     icon: Calculator,   active: true,  color: "text-amber-400" },
+            { href: "/campaigns",    label: "Campaigns & Ads",   icon: Megaphone,    active: true,  color: "text-blue-400"  },
+            { href: "/jobs",         label: "Opportunities",     icon: Briefcase,    active: true,  color: "text-purple-400"},
+            { href: "/contacts",     label: "CRM / Contacts",    icon: Users,        active: true,  color: "text-cyan-400"  },
+            { href: "/ai-hub",       label: "AI Content Hub",    icon: BrainCircuit, active: true,  color: "text-pink-400"  },
+            { href: "/google-drive", label: "Drive & Files",     icon: FolderOpen,   active: true,  color: "text-[#c9a84c]" },
+          ].map(m => (
+            <Link key={m.href} href={m.href}>
+              <div className="bg-[#0f1f3d] border border-[#1e293b] rounded-xl p-3 text-center hover:border-[#c9a84c]/30 transition-all cursor-pointer group">
+                <m.icon className={`w-5 h-5 mx-auto mb-1.5 ${m.color} group-hover:scale-110 transition-transform`} />
+                <p className="text-[9px] text-slate-400 leading-tight font-medium">{m.label}</p>
+                <div className="w-1.5 h-1.5 rounded-full bg-green-400 mx-auto mt-1.5" />
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
 
@@ -529,13 +556,16 @@ export default function Dashboard() {
       {/* Quick links bar */}
       <div className="flex flex-wrap gap-2 pt-1">
         {[
-          { label: "New Project",      href: "/upload" },
-          { label: "Contacts & CRM",   href: "/contacts" },
-          { label: "Email Campaigns",  href: "/campaigns" },
-          { label: "Planning Leads",   href: "/planning-leads" },
-          { label: "Status Board",     href: "/status-board" },
-          { label: "Website Bridge",   href: "/website-bridge" },
-          { label: "Ecosystem Hub",    href: "/ecosystem" },
+          { label: "New Project",       href: "/upload"          },
+          { label: "Contacts & CRM",    href: "/contacts"        },
+          { label: "Email Campaigns",   href: "/campaigns"       },
+          { label: "Paid Ads Planner",  href: "/ads-planner"     },
+          { label: "Jobs & Opps",       href: "/jobs"            },
+          { label: "Documents",         href: "/documents"       },
+          { label: "Planning Leads",    href: "/planning-leads"  },
+          { label: "Status Board",      href: "/status-board"    },
+          { label: "Website Bridge",    href: "/website-bridge"  },
+          { label: "Ecosystem Audit",   href: "/ecosystem-audit" },
         ].map(l => (
           <Link key={l.href} href={l.href}>
             <Button variant="outline" size="sm" className="border-[#1e293b] text-slate-400 hover:text-white hover:border-[#c9a84c]/40 text-xs">

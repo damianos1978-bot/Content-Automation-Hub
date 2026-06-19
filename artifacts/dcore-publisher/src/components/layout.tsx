@@ -27,6 +27,9 @@ import {
   ScrollText,
   BrainCircuit,
   ClipboardCheck,
+  Briefcase,
+  TrendingUp,
+  Files,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -34,62 +37,117 @@ import { DcoreLogo } from "@/components/dcore-logo";
 
 const NAV_GROUPS = [
   {
-    label: "Publishing",
+    label: "Command Centre",
     items: [
-      { href: "/", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/upload", label: "New Project", icon: Upload },
-      { href: "/projects", label: "Project Library", icon: FolderKanban },
-      { href: "/calendar", label: "Content Calendar", icon: CalendarDays },
-      { href: "/templates", label: "Templates", icon: LayoutTemplate },
-      { href: "/status-board", label: "Status Board", icon: KanbanSquare },
+      { href: "/", label: "Master Dashboard", icon: LayoutDashboard },
     ],
   },
   {
-    label: "Lead Generation",
+    label: "Content & Publishing",
     items: [
-      { href: "/planning-leads", label: "Planning Leads", icon: MapPin },
-      { href: "/contacts", label: "Contacts & CRM", icon: Users },
-      { href: "/campaigns", label: "Email Campaigns", icon: Megaphone },
-      { href: "/letters", label: "Letter Generator", icon: FileText },
-      { href: "/estimator", label: "Estimator", icon: Calculator },
-      { href: "/lead-intake", label: "Lead Intake", icon: Globe },
+      { href: "/upload",       label: "New Project",      icon: Upload         },
+      { href: "/projects",     label: "Project Library",  icon: FolderKanban   },
+      { href: "/calendar",     label: "Content Calendar", icon: CalendarDays   },
+      { href: "/templates",    label: "Templates",        icon: LayoutTemplate },
+      { href: "/status-board", label: "Status Board",     icon: KanbanSquare   },
+      { href: "/ai-hub",       label: "AI Content Hub",   icon: BrainCircuit   },
+    ],
+  },
+  {
+    label: "Lead Engine",
+    items: [
+      { href: "/planning-leads", label: "Planning Leads",  icon: MapPin    },
+      { href: "/contacts",       label: "Contacts & CRM",  icon: Users     },
+      { href: "/lead-intake",    label: "Lead Intake",     icon: Globe     },
+      { href: "/website-bridge", label: "Website Bridge",  icon: Share2    },
+    ],
+  },
+  {
+    label: "Quotes & Docs",
+    items: [
+      { href: "/estimator",  label: "Estimator",          icon: Calculator },
+      { href: "/letters",    label: "Letter Generator",   icon: FileText   },
+      { href: "/documents",  label: "Documents Control",  icon: Files      },
+    ],
+  },
+  {
+    label: "Campaigns & Ads",
+    items: [
+      { href: "/campaigns",    label: "Email Campaigns",  icon: Megaphone  },
+      { href: "/ads-planner",  label: "Paid Ads Planner", icon: TrendingUp },
+    ],
+  },
+  {
+    label: "Opportunities",
+    items: [
+      { href: "/jobs", label: "Jobs & Opportunities", icon: Briefcase },
     ],
   },
   {
     label: "Connections",
     items: [
-      { href: "/quick-setup",      label: "Quick Setup",         icon: Rocket },
-      { href: "/ecosystem",        label: "Ecosystem Hub",       icon: Layers },
-      { href: "/ecosystem-audit", label: "Ecosystem Audit",     icon: ClipboardCheck },
-      { href: "/setup-guide",      label: "Setup Guide",         icon: BookOpen },
-      { href: "/meta-connect",      label: "Meta Connect",         icon: Share2 },
-      { href: "/integration-auth", label: "Integrations & Auth", icon: ShieldCheck },
-      { href: "/website-bridge",   label: "Website Bridge",      icon: Globe },
-      { href: "/google-drive",     label: "Google Drive",        icon: FolderOpen },
-      { href: "/scheduler",          label: "Scheduler & Approvals", icon: Clock },
-      { href: "/deployment-status",  label: "Deployment Status",     icon: Zap },
+      { href: "/quick-setup",      label: "Quick Setup",         icon: Rocket       },
+      { href: "/meta-connect",     label: "Meta Connect",        icon: Share2       },
+      { href: "/google-drive",     label: "Google Drive",        icon: FolderOpen   },
+      { href: "/integration-auth", label: "Integrations & Auth", icon: ShieldCheck  },
+      { href: "/ecosystem",        label: "Ecosystem Hub",       icon: Layers       },
+      { href: "/ecosystem-audit",  label: "Ecosystem Audit",     icon: ClipboardCheck },
     ],
   },
   {
-    label: "AI Tools",
+    label: "System",
     items: [
-      { href: "/ai-hub", label: "AI Content Hub", icon: BrainCircuit },
-    ],
-  },
-  {
-    label: "Settings",
-    items: [
-      { href: "/brand-assets",    label: "Brand Assets",    icon: Palette },
-      { href: "/smtp-settings",   label: "SMTP Email",      icon: Mail },
-      { href: "/project-log",     label: "Project Log",     icon: ScrollText },
+      { href: "/brand-assets",      label: "Brand Assets",      icon: Palette    },
+      { href: "/smtp-settings",     label: "SMTP Email",        icon: Mail       },
+      { href: "/scheduler",         label: "Scheduler",         icon: Clock      },
+      { href: "/setup-guide",       label: "Setup Guide",       icon: BookOpen   },
+      { href: "/deployment-status", label: "Deployment Status", icon: Zap        },
+      { href: "/project-log",       label: "Project Log",       icon: ScrollText },
     ],
   },
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap(g => g.items);
 
+const PAGE_LABELS: Record<string, string> = {
+  "/":                 "Master Dashboard",
+  "/upload":           "New Project",
+  "/projects":         "Project Library",
+  "/calendar":         "Content Calendar",
+  "/templates":        "Templates",
+  "/status-board":     "Status Board",
+  "/ai-hub":           "AI Content Hub",
+  "/planning-leads":   "Planning Leads",
+  "/contacts":         "Contacts & CRM",
+  "/lead-intake":      "Lead Intake",
+  "/website-bridge":   "Website Bridge",
+  "/estimator":        "Estimator",
+  "/letters":          "Letter Generator",
+  "/documents":        "Documents Control",
+  "/campaigns":        "Email Campaigns",
+  "/ads-planner":      "Paid Ads Planner",
+  "/jobs":             "Jobs & Opportunities",
+  "/quick-setup":      "Quick Setup",
+  "/meta-connect":     "Meta Connect",
+  "/google-drive":     "Google Drive",
+  "/integration-auth": "Integrations & Auth",
+  "/ecosystem":        "Ecosystem Hub",
+  "/ecosystem-audit":  "Ecosystem Audit",
+  "/brand-assets":     "Brand Assets",
+  "/smtp-settings":    "SMTP Email",
+  "/scheduler":        "Scheduler",
+  "/setup-guide":      "Setup Guide",
+  "/deployment-status":"Deployment Status",
+  "/project-log":      "Project Log",
+};
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+
+  const currentLabel =
+    PAGE_LABELS[location] ??
+    ALL_ITEMS.find(i => i.href !== "/" && location.startsWith(i.href))?.label ??
+    "Dashboard";
 
   const NavContent = () => (
     <div className="flex flex-col h-full bg-[#0a1628] text-white">
@@ -99,7 +157,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <DcoreLogo variant="compact" className="w-full cursor-pointer" />
         </Link>
         <p className="text-center text-[9px] text-[#c9a84c] font-semibold uppercase tracking-[0.25em] mt-2 opacity-70">
-          Command Centre
+          Mega Command Platform
         </p>
       </div>
 
@@ -146,11 +204,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
-
-  const currentLabel =
-    ALL_ITEMS.find(i => i.href === location)?.label ??
-    ALL_ITEMS.find(i => i.href !== "/" && location.startsWith(i.href))?.label ??
-    "Dashboard";
 
   return (
     <div className="flex h-screen w-full bg-[#0a1628] overflow-hidden">
