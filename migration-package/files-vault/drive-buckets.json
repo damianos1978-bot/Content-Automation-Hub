@@ -1,0 +1,20 @@
+{
+  "note": "14-bucket Google Drive classification system for the Files Vault. Source: google-drive.tsx. Classification rule: filename -> match keywords of each bucket -> assign to first matching bucket. Duplicate = same file in >1 bucket or duplicated name.",
+  "lifecycle": ["Unclassified", "Classified", "Duplicate?", "Migrated"],
+  "buckets": [
+    { "n": 1,  "label": "Photos — Before",        "icon": "📷", "keywords": ["before", "pre", "_b_"] },
+    { "n": 2,  "label": "Photos — During",        "icon": "🔨", "keywords": ["during", "wip", "progress", "mid"] },
+    { "n": 3,  "label": "Photos — Completed",     "icon": "✅", "keywords": ["after", "complete", "finished"] },
+    { "n": 4,  "label": "Client Documents",       "icon": "📋", "keywords": ["contract", "letter", "client"] },
+    { "n": 5,  "label": "Estimates & Quotes",     "icon": "💷", "keywords": ["estimate", "quote", "quotation"] },
+    { "n": 6,  "label": "Invoices & Payments",    "icon": "🧾", "keywords": ["invoice", "receipt", "payment"] },
+    { "n": 7,  "label": "Planning & Permits",     "icon": "🏛️", "keywords": ["planning", "permit", "council"] },
+    { "n": 8,  "label": "Health & Safety",        "icon": "⛑️", "keywords": ["safety", "coshh", "risk", "health"] },
+    { "n": 9,  "label": "Site Surveys & Reports", "icon": "📊", "keywords": ["survey", "report", "inspection"] },
+    { "n": 10, "label": "Technical Drawings",     "icon": "📐", "keywords": ["drawing", "cad", "plan", "blueprint"] },
+    { "n": 11, "label": "Supplier & Orders",      "icon": "📦", "keywords": ["supplier", "purchase", "order"] },
+    { "n": 12, "label": "Marketing Assets",       "icon": "🎨", "keywords": ["marketing", "promo", "brand"] },
+    { "n": 13, "label": "Lead & CRM Exports",     "icon": "📬", "keywords": ["lead", "enquiry", "crm"] },
+    { "n": 14, "label": "Archive — Legacy",       "icon": "🗄️", "keywords": ["archive", "old", "legacy", "backup"] }
+  ]
+}
