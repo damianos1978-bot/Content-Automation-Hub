@@ -1,6 +1,6 @@
 # D-CORE Auto Publisher
 
-> **STATUS: EXTRACTED_AND_ARCHIVED (29 June 2026)** — This project is an ARCHIVE SOURCE ONLY. Do not redesign, generalize, add features, or continue development. All reusable assets have been extracted to `migration-package/` (see its `README.md` for the destination map). See `EXTRACTED_AND_ARCHIVED.md`.
+> **STATUS: MIGRATION_COMPLETED — PERMANENTLY ARCHIVED & HIDDEN (29 June 2026)** — Do not continue development. All reusable items transferred to two target packages: `migration-package/_TARGET-WEBSITE/` (D-Core Construction Website) and `migration-package/_TARGET-DCORE-OS/` (DCORE Operating System), each with a `MANIFEST.md`. See `MIGRATION_COMPLETED.md` and `EXTRACTED_AND_ARCHIVED.md`.
 
 Maximum-automation content publishing dashboard for D-Core Construction Ltd. Upload project photos, select service type, and generate a full content pack for Google Business, Facebook, Instagram, LinkedIn, Pinterest, YouTube Shorts, Blog, and SEO in one click.
 

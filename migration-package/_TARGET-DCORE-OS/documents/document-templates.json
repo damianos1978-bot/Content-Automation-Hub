@@ -1,0 +1,32 @@
+{
+  "note": "Document template catalogue for the Documents destination. Source: documents.tsx SEED_DOCS. These are template definitions/specs, not the finished files.",
+  "categories": {
+    "rams": "RAMS — Risk Assessment & Method Statements",
+    "quotes": "Quotes — generated via Estimator -> PDF",
+    "invoices": "Invoices — including stage payments and variation orders",
+    "letters": "Client Letters — via Letter Generator",
+    "site": "Site Documents — photo logs, inductions, permits, handover"
+  },
+  "templates": [
+    { "name": "General RAMS — All Construction Works", "category": "rams", "notes": "Cover fire, dust, manual handling, PPE, working at height, tool safety." },
+    { "name": "RAMS — Loft Conversion Specific", "category": "rams", "notes": "Roof access, structural works, dormer construction safety." },
+    { "name": "RAMS — Kitchen Installation", "category": "rams", "notes": "Electrical isolation, gas safety, lifting heavy units." },
+    { "name": "RAMS — Bathroom Refurbishment", "category": "rams", "notes": "Water isolation, wet work, mould/asbestos risk assessment." },
+    { "name": "RAMS — Structural / Demolition Works", "category": "rams", "notes": "RSJ installation, load-bearing wall removal, temporary supports." },
+    { "name": "Standard Quote Template (PDF)", "category": "quotes", "notes": "Generated via Estimator -> PDF export. Includes itemised breakdown." },
+    { "name": "Kitchen Renovation Quote Pack", "category": "quotes", "notes": "Fixed-price quote with project scope, timeline, payment terms." },
+    { "name": "Loft Conversion Quote Pack", "category": "quotes", "notes": "Includes structural engineer allowance, planning fee estimate." },
+    { "name": "House Extension Quote Template", "category": "quotes", "notes": "Single/double storey. Allowance for planning + building control fees." },
+    { "name": "Standard Invoice Template", "category": "invoices", "notes": "Company details, VAT number, payment terms (14 days). Via Estimator." },
+    { "name": "Stage Payment Invoice Template", "category": "invoices", "notes": "Deposit -> Structural stage -> Second fix -> Completion. 4-stage format." },
+    { "name": "Variation Order / Additional Works", "category": "invoices", "notes": "Client-approved extras beyond original scope. Sign-off required." },
+    { "name": "Welcome / Instruction Letter", "category": "letters", "notes": "Project start, D-Core contact details, site rules. Via Letter Gen." },
+    { "name": "Formal Proposal Letter", "category": "letters", "notes": "Accompanies quote — professional introduction letter. Via Letter Gen." },
+    { "name": "Project Completion Letter", "category": "letters", "notes": "Handover document — works completed, warranty, aftercare contacts." },
+    { "name": "Complaint Response Template", "category": "letters", "notes": "Professional response to client complaints. Via Letter Gen." },
+    { "name": "Site Photo Record Protocol", "category": "site", "notes": "Before/during/after photos -> Drive buckets 1, 2, 3." },
+    { "name": "Site Induction Checklist", "category": "site", "notes": "First day on site — PPE, fire exits, emergency contacts, site rules." },
+    { "name": "Permit to Work — High Risk Activities", "category": "site", "notes": "Hot works, confined space, live electrical, asbestos disturbance." },
+    { "name": "Site Handover / Defects Checklist", "category": "site", "notes": "Snagging list sign-off — client and D-Core representative." }
+  ]
+}

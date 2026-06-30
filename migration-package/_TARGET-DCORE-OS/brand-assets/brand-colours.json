@@ -1,0 +1,13 @@
+{
+  "palette": [
+    { "name": "Navy Deep",    "hex": "#07101c", "usage": "Background / Badge Fill" },
+    { "name": "Navy Mid",     "hex": "#0f2444", "usage": "Badge Gradient" },
+    { "name": "Gold Primary", "hex": "#c9a84c", "usage": "Borders / Main Accent" },
+    { "name": "Gold Light",   "hex": "#e8c96a", "usage": "Text Highlight" },
+    { "name": "Gold Dark",    "hex": "#a07830", "usage": "Shadow / Depth" },
+    { "name": "Silver",       "hex": "#9fb3c8", "usage": "Secondary Text" },
+    { "name": "Orange",       "hex": "#f97316", "usage": "App UI Accent" },
+    { "name": "Navy UI",      "hex": "#0a1628", "usage": "App Background" }
+  ],
+  "source": "brand-assets.tsx BRAND_COLOURS + dcore-logo.tsx constants"
+}

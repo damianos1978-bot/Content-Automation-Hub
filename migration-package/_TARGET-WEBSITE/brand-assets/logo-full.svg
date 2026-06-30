@@ -1,0 +1,32 @@
+<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="badgeBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f2444"/>
+      <stop offset="100%" stop-color="#0a1a30"/>
+    </linearGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8c96a"/>
+      <stop offset="50%" stop-color="#c9a84c"/>
+      <stop offset="100%" stop-color="#a07830"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="317" height="130" rx="5" fill="url(#badgeBg)" stroke="#c9a84c" stroke-width="2.5"/>
+  <rect x="7" y="7" width="306" height="118" rx="2.5" fill="none" stroke="#c9a84c" stroke-width="0.75" opacity="0.4"/>
+  <polygon points="16,11 21,16 16,21 11,16" fill="#c9a84c" opacity="0.9"/>
+  <polygon points="304,11 309,16 304,21 299,16" fill="#c9a84c" opacity="0.9"/>
+  <polygon points="16,112 21,117 16,122 11,117" fill="#c9a84c" opacity="0.9"/>
+  <polygon points="304,112 309,117 304,122 299,117" fill="#c9a84c" opacity="0.9"/>
+  <line x1="28" y1="22" x2="100" y2="22" stroke="#c9a84c" stroke-width="0.5" opacity="0.5"/>
+  <line x1="220" y1="22" x2="292" y2="22" stroke="#c9a84c" stroke-width="0.5" opacity="0.5"/>
+  <text x="160" y="82" text-anchor="middle" fill="url(#goldText)" font-size="58" font-weight="900" font-family="Arial Black, Impact, Arial, sans-serif" letter-spacing="10">D-CORE</text>
+  <line x1="28" y1="96" x2="140" y2="96" stroke="#c9a84c" stroke-width="0.75" opacity="0.55"/>
+  <polygon points="158,91 162,96 158,101 154,96" fill="#c9a84c" opacity="0.7"/>
+  <line x1="180" y1="96" x2="292" y2="96" stroke="#c9a84c" stroke-width="0.75" opacity="0.55"/>
+  <text x="160" y="118" text-anchor="middle" fill="#9fb3c8" font-size="12.5" font-family="Arial, sans-serif" letter-spacing="6" font-weight="400">CONSTRUCTION LTD</text>
+  <rect x="1.5" y="138" width="317" height="35" fill="#06101c"/>
+  <line x1="1.5" y1="138" x2="318.5" y2="138" stroke="#c9a84c" stroke-width="1.5"/>
+  <line x1="1.5" y1="138" x2="1.5" y2="173" stroke="#c9a84c" stroke-width="2.5"/>
+  <line x1="318.5" y1="138" x2="318.5" y2="173" stroke="#c9a84c" stroke-width="2.5"/>
+  <line x1="1.5" y1="173" x2="318.5" y2="173" stroke="#c9a84c" stroke-width="2.5"/>
+  <text x="160" y="160" text-anchor="middle" fill="#8a6e2a" font-size="9" font-family="Arial, sans-serif" letter-spacing="4" opacity="0.4">DS BROTHERS</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="46" height="46" rx="4" fill="#0d1f3c" stroke="#c9a84c" stroke-width="2"/>
+  <rect x="4" y="4" width="40" height="40" rx="2" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.5"/>
+  <text x="24" y="32" text-anchor="middle" fill="#c9a84c" font-size="22" font-weight="900" font-family="Arial Black, Arial, sans-serif" letter-spacing="1">DC</text>
+</svg>
