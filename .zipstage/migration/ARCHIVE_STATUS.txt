@@ -1,0 +1,11 @@
+PROJECT: D-Core Content Automation Hub
+ARCHIVE_STATUS: MIGRATION_COMPLETED
+STATE: PERMANENTLY ARCHIVED & HIDDEN
+DATE: 29 June 2026
+
+TARGETS:
+  - D-Core Construction Website  -> d-core-construction-website/
+  - DCORE Operating System       -> dcore-os/
+
+DO NOT CONTINUE DEVELOPMENT.
+All reusable items extracted and transferred. See MANIFEST.md and EXTRACTION_REPORT.md.

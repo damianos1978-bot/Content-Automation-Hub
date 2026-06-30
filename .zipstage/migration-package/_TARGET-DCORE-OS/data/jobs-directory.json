@@ -1,0 +1,75 @@
+{
+  "note": "UK construction lead/supplier/specialist directory for the DCORE OS. Source: jobs.tsx",
+  "categories": {
+    "tender": "Tender Portals",
+    "register": "Trade Registration",
+    "planning": "Planning Leads",
+    "specialist": "Specialists & Subs",
+    "supplier": "Suppliers",
+    "ads": "Advertising Channels"
+  },
+  "tender": [
+    { "name": "Contracts Finder", "url": "https://www.contractsfinder.service.gov.uk", "desc": "UK government public contracts — free to search and register for alerts", "type": "Gov / Free", "free": true },
+    { "name": "Find a Tender Service", "url": "https://www.find-tender.service.gov.uk", "desc": "Official UK procurement notices (replaced OJEU post-Brexit)", "type": "Gov / Free", "free": true },
+    { "name": "CompeteFor", "url": "https://www.competefor.com", "desc": "Supply chain opportunities for major UK infrastructure projects", "type": "Free", "free": true },
+    { "name": "ProContract / Delta", "url": "https://www.delta-esourcing.com", "desc": "Public sector eSourcing portal used by councils and NHS trusts", "type": "Free", "free": true },
+    { "name": "London Tenders Portal", "url": "https://www.londontenders.org", "desc": "London boroughs and GLA procurement notices", "type": "Gov / Free", "free": true },
+    { "name": "myTenders", "url": "https://www.mytenders.co.uk", "desc": "UK public and private sector tenders — free basic, paid for alerts", "type": "Freemium", "free": false },
+    { "name": "Constructionline", "url": "https://www.constructionline.co.uk", "desc": "UK's largest construction pre-qualification scheme — required by many clients", "type": "Paid Scheme", "free": false }
+  ],
+  "register": [
+    { "name": "Federation of Master Builders", "url": "https://www.fmb.org.uk", "desc": "UK's largest builders trade association — membership adds credibility", "type": "Trade Body", "free": false },
+    { "name": "Checkatrade", "url": "https://www.checkatrade.com/join", "desc": "UK's leading vetted trades platform — strong lead source", "type": "Paid Listing", "free": false },
+    { "name": "TrustMark", "url": "https://www.trustmark.org.uk/tradespeople", "desc": "Government-endorsed quality scheme for home improvement work", "type": "Gov Scheme", "free": false },
+    { "name": "Which? Trusted Traders", "url": "https://trustedtraders.which.co.uk", "desc": "High-trust consumer brand — smaller volume but quality leads", "type": "Paid Listing", "free": false },
+    { "name": "MyBuilder", "url": "https://www.mybuilder.com/become-a-tradesperson", "desc": "Pay-per-lead model for UK tradespeople — popular with homeowners", "type": "Pay-per-lead", "free": true },
+    { "name": "Rated People", "url": "https://www.ratedpeople.com/register", "desc": "Pay-per-quote platform — homeowner job postings with reviews", "type": "Pay-per-lead", "free": true },
+    { "name": "Bark.com", "url": "https://www.bark.com/en/gb/become-a-professional", "desc": "Lead marketplace across UK — buy lead credits for local jobs", "type": "Pay-per-lead", "free": false },
+    { "name": "Houzz Pro UK", "url": "https://www.houzz.co.uk/pro", "desc": "Home renovation platform — profile for architects and builders", "type": "Freemium", "free": true },
+    { "name": "NAPIT", "url": "https://www.napit.org.uk", "desc": "Approved competent person scheme for electrical and building works", "type": "Compliance", "free": false }
+  ],
+  "planning": [
+    { "name": "Planning Portal", "url": "https://www.planningportal.co.uk", "desc": "National planning application search — find local planning notices", "type": "Gov / Free", "free": true },
+    { "name": "Ealing Council Planning", "url": "https://pam.ealing.gov.uk/online-applications", "desc": "Local planning applications for Ealing — core D-Core service area", "type": "Gov / Free", "free": true },
+    { "name": "Harrow Council Planning", "url": "https://plansearch.harrow.gov.uk/swift/apas/run/wphapas.login", "desc": "Harrow planning search — service area", "type": "Gov / Free", "free": true },
+    { "name": "Hillingdon Planning", "url": "https://www.hillingdon.gov.uk/planning", "desc": "Hillingdon (Uxbridge area) planning applications", "type": "Gov / Free", "free": true },
+    { "name": "Brent Council Planning", "url": "https://pa.brent.gov.uk/online-applications", "desc": "Brent (Wembley area) planning applications", "type": "Gov / Free", "free": true },
+    { "name": "Barbour ABI", "url": "https://www.barbour-abi.com", "desc": "UK's largest construction project leads database (subscription)", "type": "Paid Data", "free": false },
+    { "name": "Glenigan", "url": "https://www.glenigan.com", "desc": "Construction intelligence — project leads, planning data (subscription)", "type": "Paid Data", "free": false },
+    { "name": "Construction Enquirer", "url": "https://www.constructionenquirer.com", "desc": "Free UK construction news and project announcements", "type": "Free News", "free": true }
+  ],
+  "specialist": [
+    { "name": "Electricians", "url": "https://www.checkatrade.com", "desc": "Electrical first fix, second fix, consumer units.", "type": "Sub" },
+    { "name": "Plumbers", "url": "https://www.checkatrade.com", "desc": "Plumbing rough-in, sanitary ware installation, heating systems.", "type": "Sub" },
+    { "name": "Plasterers", "url": "https://www.checkatrade.com", "desc": "Skimming, dot-and-dab, artex removal, coving.", "type": "Sub" },
+    { "name": "Tilers", "url": "https://www.checkatrade.com", "desc": "Floor and wall tiling, wetroom waterproofing.", "type": "Sub" },
+    { "name": "Roofers", "url": "https://www.checkatrade.com", "desc": "Flat roof, pitched roof, skylights, dormer builds.", "type": "Sub" },
+    { "name": "Scaffolders", "url": "https://www.checkatrade.com", "desc": "Scaffold hire and erection for multi-storey or loft projects.", "type": "Sub" },
+    { "name": "Skip Hire", "url": "https://www.skipshireuk.com", "desc": "Waste management — skip permits from local council where required.", "type": "Service" },
+    { "name": "Structural Engineers", "url": "https://www.istructe.org/resources/find-an-engineer", "desc": "SE sign-off for RSJ beams, loft conversions, structural openings.", "type": "Professional" },
+    { "name": "Architects / Designers", "url": "https://www.riba.org/find-an-architect", "desc": "RIBA directory — for complex projects needing planning drawings.", "type": "Professional" }
+  ],
+  "supplier": [
+    { "name": "Travis Perkins Trade", "url": "https://www.travisperkins.co.uk/trade-account", "desc": "UK's largest builders merchant — trade account for credit terms", "type": "Merchant" },
+    { "name": "Jewson", "url": "https://www.jewson.co.uk", "desc": "National builders merchant — local Greenford / Southall branches", "type": "Merchant" },
+    { "name": "Buildbase", "url": "https://www.buildbase.co.uk", "desc": "Builders merchant with branches across West London", "type": "Merchant" },
+    { "name": "Selco Builders Warehouse", "url": "https://www.selcobw.com", "desc": "Trade-only cash & carry — bulk purchases, same-day collect", "type": "Trade Only" },
+    { "name": "Wickes Trade", "url": "https://www.wickes.co.uk/trade", "desc": "Kitchens, bathrooms, materials — trade card for discounts", "type": "Retail / Trade" },
+    { "name": "City Plumbing", "url": "https://www.cityplumbing.co.uk", "desc": "Plumbing and heating specialist — trade accounts available", "type": "Specialist" },
+    { "name": "CEF Electrical", "url": "https://www.cef.co.uk", "desc": "City Electrical Factors — electrical supplies for trade", "type": "Specialist" },
+    { "name": "B&Q TradePoint", "url": "https://www.diy.com/trade", "desc": "Trade card for B&Q — discounts on fixtures, finishes, materials", "type": "Retail / Trade" },
+    { "name": "Screwfix", "url": "https://www.screwfix.com", "desc": "Tools, fixings, accessories — click and collect from local stores", "type": "Trade" },
+    { "name": "Toolstation", "url": "https://www.toolstation.com", "desc": "Budget-friendly tools and accessories — good for consumables", "type": "Trade" }
+  ],
+  "ads": [
+    { "name": "Google Local Services Ads", "url": "https://ads.google.com/local-services-ads", "desc": "Pay-per-lead model — appears above Google Search results for local trade searches", "type": "Google", "free": false },
+    { "name": "Google Search Ads", "url": "https://ads.google.com", "desc": "Keyword-targeted ads — 'kitchen fitter Ealing', 'loft conversion Wembley' etc.", "type": "Google", "free": false },
+    { "name": "Meta Ads Manager", "url": "https://business.facebook.com/adsmanager", "desc": "Facebook + Instagram ads — target homeowners in Ealing, Harrow, Wembley postcodes", "type": "Meta", "free": false },
+    { "name": "Checkatrade Premium", "url": "https://www.checkatrade.com/join", "desc": "Promoted listings on UK's most trusted trades directory", "type": "Directory", "free": false },
+    { "name": "MyBuilder Sponsored", "url": "https://www.mybuilder.com", "desc": "Sponsored profile — appear at top of local builder searches", "type": "Directory", "free": false },
+    { "name": "Bark.com Credits", "url": "https://www.bark.com/en/gb", "desc": "Buy lead credits to respond to homeowner job postings in West London", "type": "Lead Market", "free": false },
+    { "name": "Nextdoor Business", "url": "https://business.nextdoor.com", "desc": "Hyper-local advertising — reach homeowners by specific neighbourhoods", "type": "Social", "free": false },
+    { "name": "Houzz Advertising", "url": "https://www.houzz.co.uk/pro", "desc": "Home renovation platform — featured placement for kitchen/bathroom projects", "type": "Niche", "free": false },
+    { "name": "Google Business Profile", "url": "https://business.google.com", "desc": "Free listing — must be verified. Posts, photos, Q&A, reviews. Required for LSA.", "type": "Free / Google", "free": true }
+  ]
+}

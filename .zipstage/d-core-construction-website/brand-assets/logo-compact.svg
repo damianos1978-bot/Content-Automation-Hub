@@ -1,0 +1,11 @@
+<svg viewBox="0 0 190 56" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="188" height="54" rx="3" fill="#0d1f3c" stroke="#c9a84c" stroke-width="1.5"/>
+  <rect x="4" y="4" width="182" height="48" rx="1.5" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.35"/>
+  <polygon points="10,5 15,10 10,15 5,10" fill="#c9a84c" opacity="0.9"/>
+  <polygon points="180,5 185,10 180,15 175,10" fill="#c9a84c" opacity="0.9"/>
+  <polygon points="10,41 15,46 10,51 5,46" fill="#c9a84c" opacity="0.9"/>
+  <polygon points="180,41 185,46 180,51 175,46" fill="#c9a84c" opacity="0.9"/>
+  <text x="95" y="29" text-anchor="middle" fill="#c9a84c" font-size="22" font-weight="900" font-family="Arial Black, Arial, sans-serif" letter-spacing="5">D-CORE</text>
+  <line x1="18" y1="36" x2="172" y2="36" stroke="#c9a84c" stroke-width="0.5" opacity="0.5"/>
+  <text x="95" y="47" text-anchor="middle" fill="#9fb3c8" font-size="7" font-family="Arial, sans-serif" letter-spacing="3.5" font-weight="400">CONSTRUCTION LTD</text>
+</svg>

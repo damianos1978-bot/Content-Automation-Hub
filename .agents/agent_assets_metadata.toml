@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "vl9FzeHXTo9RGwUdO7pdM"
+uri = "file://dcore-publisher_migration.zip"
+type = "unspecified"
+title = "D-Core Migration Package (ZIP)"
